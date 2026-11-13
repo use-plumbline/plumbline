@@ -17,8 +17,13 @@
 #
 # --check is what CI runs. The corpus is pinned by commit, so the counts only
 # move when Plumbline moves: a diff means this change altered what Plumbline
-# says about 300-odd files of real contracts, and that is worth a human
+# says about several hundred files of real contracts, and that is worth a human
 # deciding on rather than discovering after release.
+#
+# The summary carries an `unparsed` row per repository as well as the per-rule
+# counts. A file the parser rejected is not a file the rules kept quiet about —
+# it is a file nobody checked — so it belongs in the baseline, where a change in
+# how much of the corpus Plumbline can actually read shows up as a diff.
 
 set -euo pipefail
 
@@ -94,6 +99,7 @@ for entry in "${repos[@]}"; do
 
   files=$(sed -n 's/.* in \([0-9]*\) files\?\.$/\1/p' "$out" | tail -1)
   printf '%s\tfiles\t%s\n' "$name" "${files:-0}" >>"$summary"
+  printf '%s\tunparsed\t%s\n' "$name" "$(grep -c ': skipped:' "$out" || true)" >>"$summary"
   for rid in $rules; do
     printf '%s\t%s\t%s\n' "$name" "$rid" "$(grep -c "\[$rid\]" "$out" || true)" >>"$summary"
   done

@@ -2,9 +2,8 @@
 #
 # Pinned by commit, not by branch. A moving corpus makes a finding count
 # unreproducible — the number changes because someone else pushed, and there is
-# no way to tell that from the linter changing. Both revisions below were
-# resolved and cloned on 2026-09-05; stellar-contracts had already moved twice
-# during the session that added this file, which is the argument for pinning.
+# no way to tell that from the linter changing. Every revision below was
+# resolved and cloned on 2026-11-13.
 #
 # To advance a pin: change the SHA, run `make corpus`, read every new finding,
 # and update the counts in docs/corpus-run.md. Never advance one without the
@@ -13,11 +12,52 @@
 #
 # Format: name<space>url<space>commit
 #
+# The corpus is deliberately more than reference code. The first group is
+# teaching and audited reference material; the second is production-shaped
+# contracts written by teams with their own users, which is where a rule that
+# only understands textbook Soroban stops being useful. Two repositories are
+# controls: no error or warning is expected on them, and a finding there is
+# evidence of a rule defect before it is evidence about the code.
+#
 # Not in this list, and unrecoverable: the four private working workspaces the
 # v0.1.0 corpus run also covered. They are unnamed in git history, so that part
 # of the original run cannot be reproduced by anyone, including us. See
 # docs/corpus-run.md.
 
+# --- Reference and teaching material -----------------------------------------
+
 soroban-examples   https://github.com/stellar/soroban-examples        a1bf52cde6c11dffd870053bccf3d47ee0206e06
 stellar-contracts  https://github.com/OpenZeppelin/stellar-contracts  6ea3075d44de51ea2a0d26fa45cbee6d385731b5
 scout-soroban-examples  https://github.com/CoinFabrik/scout-soroban-examples  d977f976955c2a5f7b6ba5ac25e4cac37c2a4ef8
+
+# --- Production-shaped contracts ---------------------------------------------
+
+# Blend v2: an audited lending protocol. Pool accounting, interest rates and
+# token flows — the kind of arithmetic unchecked-arithmetic exists for.
+blend-contracts-v2  https://github.com/blend-capital/blend-contracts-v2  0bf9b74d22affa230554c0422d29936011c61e75
+
+# Soroswap: an AMM. Constant-product maths with a factory and router, so the
+# rules meet multi-contract structure rather than one self-contained example.
+soroswap-core  https://github.com/soroswap/core  6eade008ee6794075ad941609e0fef0d1124d3eb
+
+# Axelar's Stellar gateway: cross-chain messaging. Large, modular, and written
+# by a team whose contracts hold other people's assets.
+axelar-stellar  https://github.com/axelarnetwork/axelar-amplifier-stellar  6bcf034cd2cacc1899d2231c9b9cd362f4c6e2eb
+
+# Flash loans. Small, but it exercises temporary storage, callbacks and a
+# one-shot initializer, which is where missing-reinit-guard has been wrong.
+xycloans  https://github.com/xycloo/xycloans  d9a7ae163e6c7120000532bf4b15b6a96b3a82bc
+
+# --- Controls: no error or warning expected ----------------------------------
+
+# Script3's governor. The code an auditor would hold up as the reference for
+# authorization and storage discipline. Only contractmeta-missing is expected.
+soroban-governor  https://github.com/script3/soroban-governor  a2ac6de81055be5bd13e31f922c9546309bfdb8a
+
+# KALE: a farming protocol in production. It is the control that matters most,
+# because it was written without Plumbline and is still expected to be quiet.
+kale-sc  https://github.com/kalepail/KALE-sc  96a02412bb853b399466cf0a09a09b191bb62811
+
+# Litemint: the strictest control in the corpus. Zero findings of any kind is
+# the expectation; anything reported here is a false positive to explain.
+litemint-soroban-contracts  https://github.com/litemint/litemint-soroban-contracts  d3cca963c4235587c291b1a215c65542c5bdf863
