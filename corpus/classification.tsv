@@ -1,0 +1,348 @@
+# Per-finding classification of the expanded corpus run, 2026-11-13.
+# Verdicts: tp = the rule's claim is correct; fp = the rule is wrong about this code;
+# undecidable = factually correct but whether the absent check is a defect depends
+# on a threat model the rule cannot see. Every row was read against its source line.
+repository	rule	file	line	verdict	note
+axelar-stellar	contractmeta-missing	contracts/stellar-axelar-example/src/contract.rs	20	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-axelar-gas-service/src/contract.rs	14	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-axelar-gateway/src/contract.rs	18	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-axelar-operators/src/contract.rs	14	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-interchain-token-service/src/contract.rs	43	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-interchain-token/src/contract.rs	19	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-multicall/src/contract.rs	7	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-token-manager/src/contract.rs	11	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-token-utils/src/contract.rs	7	tp	
+axelar-stellar	contractmeta-missing	contracts/stellar-upgrader/src/contract.rs	13	tp	
+axelar-stellar	contractmeta-missing	packages/stellar-axelar-std/src/events.rs	87	tp	
+axelar-stellar	contractmeta-missing	packages/stellar-axelar-std/src/interfaces/pausable.rs	86	tp	
+axelar-stellar	contractmeta-missing	packages/stellar-axelar-std/src/interfaces/testdata/contract_non_trivial_migration.rs	14	tp	
+axelar-stellar	contractmeta-missing	packages/stellar-axelar-std/src/interfaces/testdata/contract_trivial_migration.rs	15	tp	
+blend-contracts-v2	contractmeta-missing	backstop/src/contract.rs	16	tp	
+blend-contracts-v2	contractmeta-missing	mocks/mock-pool-factory/src/pool_factory.rs	13	tp	
+blend-contracts-v2	contractmeta-missing	mocks/mock-pool/src/lib.rs	22	tp	
+blend-contracts-v2	contractmeta-missing	mocks/moderc3156/src/lib.rs	6	tp	
+blend-contracts-v2	contractmeta-missing	pool-factory/src/pool_factory.rs	14	tp	
+blend-contracts-v2	contractmeta-missing	pool/src/contract.rs	17	tp	
+blend-contracts-v2	missing-auth	mocks/mock-pool/src/lib.rs	31	fp	mock contract, deployed only by tests
+blend-contracts-v2	missing-auth	mocks/moderc3156/src/lib.rs	15	fp	mock contract, deployed only by tests
+blend-contracts-v2	unchecked-arithmetic	backstop/src/contract.rs	190	tp	
+blend-contracts-v2	unchecked-arithmetic	backstop/src/contract.rs	192	tp	
+blend-contracts-v2	unchecked-arithmetic	backstop/src/contract.rs	192	fp	multiplication of two compile-time constants; cannot overflow at run time
+kale-sc	contractmeta-missing	contracts/kale-sc/src/lib.rs	27	tp	
+scout-soroban-examples	contractmeta-missing	amm/cpamm/src/lib.rs	11	tp	
+scout-soroban-examples	contractmeta-missing	amm/csamm/src/lib.rs	11	tp	
+scout-soroban-examples	contractmeta-missing	amm/src/lib.rs	10	tp	
+scout-soroban-examples	contractmeta-missing	amm/token/src/contract.rs	22	tp	
+scout-soroban-examples	contractmeta-missing	governance/governance/src/lib.rs	66	tp	
+scout-soroban-examples	contractmeta-missing	governance/mock-contract/src/lib.rs	14	tp	
+scout-soroban-examples	contractmeta-missing	multi-contract-caller/adder/src/lib.rs	25	tp	
+scout-soroban-examples	contractmeta-missing	multi-contract-caller/caller/src/lib.rs	27	tp	
+scout-soroban-examples	contractmeta-missing	multi-contract-caller/storage/src/lib.rs	10	tp	
+scout-soroban-examples	contractmeta-missing	multi-contract-caller/subber/src/lib.rs	25	tp	
+scout-soroban-examples	contractmeta-missing	multisig/src/lib.rs	97	tp	
+scout-soroban-examples	contractmeta-missing	payment-channel/src/lib.rs	38	tp	
+scout-soroban-examples	contractmeta-missing	vesting/src/lib.rs	5	tp	
+scout-soroban-examples	missing-auth	amm/src/lib.rs	83	fp	one-shot guard uses !get(..).is_none(), which missing-auth does not recognise
+scout-soroban-examples	missing-auth	governance/governance/src/lib.rs	70	fp	one-shot guard is helper().is_ok(), which missing-auth does not follow
+scout-soroban-examples	missing-auth	governance/governance/src/lib.rs	110	tp	
+scout-soroban-examples	missing-auth	governance/mock-contract/src/lib.rs	19	tp	
+scout-soroban-examples	missing-auth	multi-contract-caller/caller/src/lib.rs	72	fp	one-shot guard uses !get(..).is_none(), which missing-auth does not recognise
+scout-soroban-examples	missing-auth	multi-contract-caller/caller/src/lib.rs	79	tp	
+scout-soroban-examples	missing-auth	multi-contract-caller/storage/src/lib.rs	22	tp	
+scout-soroban-examples	missing-auth	multisig/src/lib.rs	102	fp	one-shot guard is helper().is_ok(), which missing-auth does not follow
+scout-soroban-examples	missing-auth	multisig/src/lib.rs	331	undecidable	execution is gated on confirmations gathered by earlier authorized calls; the rule cannot see that delegation
+scout-soroban-examples	missing-auth	vesting/src/lib.rs	56	tp	
+scout-soroban-examples	missing-reinit-guard	governance/mock-contract/src/lib.rs	19	tp	
+scout-soroban-examples	missing-ttl-extension	vesting/src/lib.rs	78	tp	
+scout-soroban-examples	panic-in-contract	amm/src/lib.rs	307	tp	
+scout-soroban-examples	panic-in-contract	amm/src/lib.rs	308	tp	
+scout-soroban-examples	panic-in-contract	amm/token/src/contract.rs	28	tp	
+scout-soroban-examples	panic-in-contract	amm/token/src/contract.rs	32	tp	
+scout-soroban-examples	panic-in-contract	governance/governance/src/lib.rs	203	tp	
+scout-soroban-examples	panic-in-contract	governance/governance/src/lib.rs	229	tp	
+scout-soroban-examples	panic-in-contract	governance/governance/src/lib.rs	244	tp	
+scout-soroban-examples	panic-in-contract	governance/mock-contract/src/lib.rs	36	tp	
+scout-soroban-examples	panic-in-contract	multi-contract-caller/storage/src/lib.rs	20	fp	.or(Some(0)) makes the unwrap infallible; it cannot abort
+scout-soroban-examples	panic-in-contract	multisig/src/lib.rs	462	tp	
+scout-soroban-examples	panic-in-contract	vesting/src/lib.rs	136	tp	
+scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	124	fp	u32 proposal counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	177	fp	u32 vote counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	179	fp	u32 vote counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	194	fp	u32 vote counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	197	fp	u32 vote counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	205	fp	u32 vote counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	205	fp	u32 vote counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	governance/mock-contract/src/lib.rs	31	fp	u32 counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	161	fp	u32 proposal id, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	173	fp	u32 confirmation counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	229	fp	u32 proposal id, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	241	fp	u32 confirmation counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	284	fp	u32 transaction id, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	315	fp	u32 confirmation counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	380	fp	u32 proposal id, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	386	fp	u32 proposal id, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	395	fp	u32 proposal id, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	409	fp	u32 proposal id, not a token amount
+scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	424	fp	u32 confirmation counter, not a token amount
+scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	100	tp	
+scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	119	tp	
+scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	120	tp	
+scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	183	tp	
+scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	190	tp	
+soroban-examples	contractmeta-missing	account/src/lib.rs	16	tp	
+soroban-examples	contractmeta-missing	alloc/src/lib.rs	7	tp	
+soroban-examples	contractmeta-missing	atomic_multiswap/src/lib.rs	27	tp	
+soroban-examples	contractmeta-missing	atomic_swap/src/lib.rs	10	tp	
+soroban-examples	contractmeta-missing	auth/src/lib.rs	22	tp	
+soroban-examples	contractmeta-missing	bls_signature/src/lib.rs	20	tp	
+soroban-examples	contractmeta-missing	cross_contract/contract_a/src/lib.rs	6	tp	
+soroban-examples	contractmeta-missing	cross_contract/contract_b/src/lib.rs	12	tp	
+soroban-examples	contractmeta-missing	custom_types/src/lib.rs	14	tp	
+soroban-examples	contractmeta-missing	deep_contract_auth/src/lib.rs	24	tp	
+soroban-examples	contractmeta-missing	deployer/contract/src/lib.rs	6	tp	
+soroban-examples	contractmeta-missing	deployer/deployer/src/lib.rs	8	tp	
+soroban-examples	contractmeta-missing	errors/src/lib.rs	15	tp	
+soroban-examples	contractmeta-missing	eth_abi/src/lib.rs	17	tp	
+soroban-examples	contractmeta-missing	events/src/lib.rs	15	tp	
+soroban-examples	contractmeta-missing	fuzzing/src/lib.rs	46	tp	
+soroban-examples	contractmeta-missing	groth16_verifier/contracts/bls12_381_verifier/src/lib.rs	34	tp	
+soroban-examples	contractmeta-missing	groth16_verifier/contracts/bn254_verifier/src/lib.rs	34	tp	
+soroban-examples	contractmeta-missing	hello_world/src/lib.rs	5	tp	
+soroban-examples	contractmeta-missing	import_ark_bn254/src/lib.rs	17	tp	
+soroban-examples	contractmeta-missing	increment/src/lib.rs	7	tp	
+soroban-examples	contractmeta-missing	increment_with_fuzz/src/lib.rs	7	tp	
+soroban-examples	contractmeta-missing	increment_with_pause/src/lib.rs	10	tp	
+soroban-examples	contractmeta-missing	increment_with_pause/src/test_mock.rs	8	tp	
+soroban-examples	contractmeta-missing	logging/src/lib.rs	5	tp	
+soroban-examples	contractmeta-missing	merkle_distribution/src/lib.rs	40	tp	
+soroban-examples	contractmeta-missing	mint-lock/src/lib.rs	48	tp	
+soroban-examples	contractmeta-missing	modular_account/src/lib.rs	26	tp	
+soroban-examples	contractmeta-missing	multisig_1_of_n_account/contract/src/lib.rs	12	tp	
+soroban-examples	contractmeta-missing	other_custom_types/src/lib.rs	10	tp	
+soroban-examples	contractmeta-missing	pause/src/lib.rs	7	tp	
+soroban-examples	contractmeta-missing	privacy-pools/contract/src/lib.rs	58	tp	
+soroban-examples	contractmeta-missing	simple_account/src/lib.rs	11	tp	
+soroban-examples	contractmeta-missing	single_offer/src/lib.rs	34	tp	
+soroban-examples	contractmeta-missing	timelock/src/lib.rs	42	tp	
+soroban-examples	contractmeta-missing	token/src/contract.rs	24	tp	
+soroban-examples	contractmeta-missing	ttl/src/lib.rs	13	tp	
+soroban-examples	contractmeta-missing	upgradeable_contract/new_contract/src/lib.rs	13	tp	
+soroban-examples	contractmeta-missing	upgradeable_contract/old_contract/src/lib.rs	12	tp	
+soroban-examples	contractmeta-missing	workspace/contract_a/src/lib.rs	7	tp	
+soroban-examples	contractmeta-missing	workspace/contract_b/src/lib.rs	7	tp	
+soroban-examples	missing-auth	custom_types/src/lib.rs	19	tp	
+soroban-examples	missing-auth	errors/src/lib.rs	21	tp	
+soroban-examples	missing-auth	events/src/lib.rs	20	tp	
+soroban-examples	missing-auth	increment/src/lib.rs	12	tp	
+soroban-examples	missing-auth	increment_with_fuzz/src/lib.rs	12	tp	
+soroban-examples	missing-auth	increment_with_pause/src/lib.rs	30	tp	
+soroban-examples	missing-auth	other_custom_types/src/lib.rs	114	tp	
+soroban-examples	missing-auth	pause/src/lib.rs	15	tp	
+soroban-examples	missing-auth	ttl/src/lib.rs	18	tp	
+soroban-examples	missing-reinit-guard	ttl/src/lib.rs	18	tp	
+soroban-examples	missing-ttl-extension	auth/src/lib.rs	58	tp	
+soroban-examples	missing-ttl-extension	bls_signature/src/lib.rs	50	tp	
+soroban-examples	missing-ttl-extension	fuzzing/src/lib.rs	89	tp	
+soroban-examples	missing-ttl-extension	liquidity_pool/src/lib.rs	61	tp	
+soroban-examples	missing-ttl-extension	mint-lock/src/lib.rs	76	tp	
+soroban-examples	missing-ttl-extension	modular_account/src/lib.rs	35	tp	
+soroban-examples	missing-ttl-extension	other_custom_types/src/lib.rs	117	tp	
+soroban-examples	panic-in-contract	atomic_multiswap/src/lib.rs	47	tp	
+soroban-examples	panic-in-contract	atomic_swap/src/lib.rs	30	tp	
+soroban-examples	panic-in-contract	atomic_swap/src/lib.rs	33	tp	
+soroban-examples	panic-in-contract	cross_contract/contract_a/src/lib.rs	11	tp	
+soroban-examples	panic-in-contract	deployer/contract/src/lib.rs	17	tp	
+soroban-examples	panic-in-contract	deployer/deployer/src/lib.rs	28	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	70	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	74	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	77	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	80	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	110	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	113	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	118	tp	
+soroban-examples	panic-in-contract	fuzzing/src/lib.rs	122	tp	
+soroban-examples	panic-in-contract	groth16_verifier/contracts/bls12_381_verifier/src/lib.rs	49	tp	
+soroban-examples	panic-in-contract	groth16_verifier/contracts/bn254_verifier/src/lib.rs	49	tp	
+soroban-examples	panic-in-contract	import_ark_bn254/src/lib.rs	27	tp	
+soroban-examples	panic-in-contract	import_ark_bn254/src/lib.rs	30	tp	
+soroban-examples	panic-in-contract	increment_with_pause/src/lib.rs	31	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	153	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	187	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	228	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	236	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	274	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	287	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	308	tp	
+soroban-examples	panic-in-contract	liquidity_pool/src/lib.rs	319	tp	
+soroban-examples	panic-in-contract	merkle_distribution/src/lib.rs	113	tp	
+soroban-examples	panic-in-contract	merkle_distribution/src/lib.rs	123	tp	
+soroban-examples	panic-in-contract	mint-lock/src/lib.rs	67	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	155	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	216	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	220	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	229	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	230	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	235	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	236	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	237	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	238	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	273	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	359	tp	
+soroban-examples	panic-in-contract	privacy-pools/contract/src/lib.rs	448	tp	
+soroban-examples	panic-in-contract	simple_account/src/lib.rs	26	tp	
+soroban-examples	panic-in-contract	simple_account/src/lib.rs	59	tp	
+soroban-examples	panic-in-contract	single_offer/src/lib.rs	60	tp	
+soroban-examples	panic-in-contract	single_offer/src/lib.rs	63	tp	
+soroban-examples	panic-in-contract	single_offer/src/lib.rs	101	tp	
+soroban-examples	panic-in-contract	single_offer/src/lib.rs	143	tp	
+soroban-examples	panic-in-contract	timelock/src/lib.rs	66	tp	
+soroban-examples	panic-in-contract	timelock/src/lib.rs	69	tp	
+soroban-examples	panic-in-contract	timelock/src/lib.rs	100	tp	
+soroban-examples	panic-in-contract	timelock/src/lib.rs	103	tp	
+soroban-examples	panic-in-contract	timelock/src/lib.rs	108	tp	
+soroban-examples	panic-in-contract	token/src/contract.rs	39	tp	
+soroban-examples	panic-in-contract	upgradeable_contract/new_contract/src/lib.rs	27	tp	
+soroban-examples	panic-in-contract	upgradeable_contract/new_contract/src/lib.rs	43	tp	
+soroban-examples	panic-in-contract	upgradeable_contract/old_contract/src/lib.rs	25	tp	
+soroban-examples	unchecked-arithmetic	alloc/src/lib.rs	18	fp	u32 accumulator inferred from the return type, not a token amount
+soroban-examples	unchecked-arithmetic	eth_abi/src/lib.rs	41	tp	
+soroban-examples	unchecked-arithmetic	fuzzing/src/lib.rs	133	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	202	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	203	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	206	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	209	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	232	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	232	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	233	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	233	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	234	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	257	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	257	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	259	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	261	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	263	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	263	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	270	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	271	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	273	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	273	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	283	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	284	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	315	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	316	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	325	tp	
+soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	326	tp	
+soroban-examples	unchecked-arithmetic	mint-lock/src/lib.rs	148	tp	
+soroban-governor	contractmeta-missing	contracts/governor/src/contract.rs	19	tp	
+soroban-governor	contractmeta-missing	contracts/mock-subcall/src/contract.rs	13	tp	
+soroban-governor	contractmeta-missing	contracts/votes/src/contract.rs	48	tp	
+soroswap-core	contractmeta-missing	contracts/factory/src/lib.rs	28	tp	
+soroswap-core	contractmeta-missing	contracts/library/src/lib.rs	166	tp	
+soroswap-core	contractmeta-missing	contracts/pair/src/soroswap_pair_token/contract.rs	49	tp	
+soroswap-core	contractmeta-missing	contracts/router/src/lib.rs	385	tp	
+soroswap-core	contractmeta-missing	contracts/token/src/contract.rs	22	tp	
+soroswap-core	panic-in-contract	contracts/token/src/contract.rs	28	tp	
+soroswap-core	panic-in-contract	contracts/token/src/contract.rs	32	tp	
+stellar-contracts	contractmeta-missing	examples/confidential/auditor/src/contract.rs	11	tp	
+stellar-contracts	contractmeta-missing	examples/fee-forwarder-permissioned/src/contract.rs	63	tp	
+stellar-contracts	contractmeta-missing	examples/fee-forwarder-permissionless/src/contract.rs	57	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-allowlist/src/contract.rs	20	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-blocklist/src/contract.rs	21	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-capped/src/contract.rs	17	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-governor-timelock/governor/src/governor.rs	17	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-governor-timelock/token/src/token.rs	8	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-governor/governor/src/governor.rs	5	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-governor/token/src/token.rs	8	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-merkle-airdrop/src/contract.rs	47	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-pausable/src/contract.rs	23	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-vault/src/contract.rs	10	tp	
+stellar-contracts	contractmeta-missing	examples/fungible-votes/src/contract.rs	10	tp	
+stellar-contracts	contractmeta-missing	examples/merkle-voting/src/contract.rs	47	tp	
+stellar-contracts	contractmeta-missing	examples/multisig-smart-account/account/src/contract.rs	20	tp	
+stellar-contracts	contractmeta-missing	examples/multisig-smart-account/ed25519-verifier/src/contract.rs	11	tp	
+stellar-contracts	contractmeta-missing	examples/multisig-smart-account/spending-limit-policy/src/contract.rs	25	tp	
+stellar-contracts	contractmeta-missing	examples/multisig-smart-account/threshold-policy/src/contract.rs	15	tp	
+stellar-contracts	contractmeta-missing	examples/multisig-smart-account/webauthn-verifier/src/contract.rs	27	tp	
+stellar-contracts	contractmeta-missing	examples/multisig-smart-account/weighted-threshold-policy/src/contract.rs	8	tp	
+stellar-contracts	contractmeta-missing	examples/nft-access-control/src/contract.rs	11	tp	
+stellar-contracts	contractmeta-missing	examples/nft-consecutive/src/contract.rs	19	tp	
+stellar-contracts	contractmeta-missing	examples/nft-enumerable/src/contract.rs	20	tp	
+stellar-contracts	contractmeta-missing	examples/nft-royalties/src/contract.rs	13	tp	
+stellar-contracts	contractmeta-missing	examples/nft-sequential-minting/src/contract.rs	14	tp	
+stellar-contracts	contractmeta-missing	examples/ownable/src/contract.rs	17	tp	
+stellar-contracts	contractmeta-missing	examples/pausable/src/contract.rs	30	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/claim-issuer/src/contract.rs	26	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/claim-topics-and-issuers/src/contract.rs	11	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance-country-allow/src/contract.rs	16	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance-country-restrict/src/contract.rs	16	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance-initial-lockup-period/src/contract.rs	18	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance-max-balance/src/contract.rs	16	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance-supply-limit/src/contract.rs	16	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance-time-transfers-limits/src/contract.rs	18	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance-transfer-allow/src/contract.rs	16	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/compliance/src/contract.rs	14	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/identity-registry/src/contract.rs	15	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/identity-verifier/src/contract.rs	11	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/identity/src/contract.rs	12	tp	
+stellar-contracts	contractmeta-missing	examples/rwa/token/src/contract.rs	17	tp	
+stellar-contracts	contractmeta-missing	examples/sac-admin-generic/src/contract.rs	35	tp	
+stellar-contracts	contractmeta-missing	examples/sac-admin-wrapper/src/contract.rs	7	tp	
+stellar-contracts	contractmeta-missing	examples/timelock-controller/src/contract.rs	141	tp	
+stellar-contracts	contractmeta-missing	examples/upgradeable/lazy-v1/src/contract.rs	21	tp	
+stellar-contracts	contractmeta-missing	examples/upgradeable/lazy-v2/src/contract.rs	35	tp	
+stellar-contracts	contractmeta-missing	examples/upgradeable/upgrader/src/contract.rs	10	tp	
+stellar-contracts	contractmeta-missing	examples/upgradeable/v1/src/contract.rs	19	tp	
+stellar-contracts	contractmeta-missing	examples/upgradeable/v2/src/contract.rs	28	tp	
+stellar-contracts	missing-auth	examples/merkle-voting/src/contract.rs	57	undecidable	authorization may be established by the Merkle proof, which a syntactic rule cannot evaluate
+stellar-contracts	missing-auth	examples/pausable/src/contract.rs	40	tp	
+stellar-contracts	missing-auth	examples/pausable/src/contract.rs	52	tp	
+stellar-contracts	missing-auth	examples/upgradeable/lazy-v1/src/contract.rs	29	tp	
+stellar-contracts	missing-ttl-extension	examples/fungible-governor-timelock/governor/src/governor.rs	110	tp	
+stellar-contracts	missing-ttl-extension	examples/upgradeable/lazy-v1/src/contract.rs	30	tp	
+stellar-contracts	missing-ttl-extension	examples/upgradeable/lazy-v2/src/contract.rs	65	tp	
+stellar-contracts	panic-in-contract	examples/fungible-governor-timelock/governor/src/governor.rs	42	tp	
+stellar-contracts	panic-in-contract	examples/fungible-merkle-airdrop/src/contract.rs	75	tp	
+stellar-contracts	panic-in-contract	examples/fungible-pausable/src/contract.rs	51	tp	
+stellar-contracts	panic-in-contract	examples/merkle-voting/src/contract.rs	63	tp	
+stellar-contracts	panic-in-contract	examples/merkle-voting/src/contract.rs	69	tp	
+stellar-contracts	panic-in-contract	examples/nft-consecutive/src/contract.rs	30	tp	
+stellar-contracts	panic-in-contract	examples/nft-enumerable/src/contract.rs	31	tp	
+stellar-contracts	panic-in-contract	examples/nft-sequential-minting/src/contract.rs	25	tp	
+stellar-contracts	panic-in-contract	examples/ownable/src/contract.rs	29	tp	
+stellar-contracts	panic-in-contract	examples/pausable/src/contract.rs	42	tp	
+stellar-contracts	panic-in-contract	examples/sac-admin-generic/src/contract.rs	76	tp	
+stellar-contracts	panic-in-contract	examples/upgradeable/lazy-v2/src/contract.rs	54	tp	
+stellar-contracts	panic-in-contract	examples/upgradeable/lazy-v2/src/contract.rs	59	tp	
+stellar-contracts	panic-in-contract	examples/upgradeable/v1/src/contract.rs	29	tp	
+stellar-contracts	panic-in-contract	examples/upgradeable/v2/src/contract.rs	48	tp	
+stellar-contracts	panic-in-contract	examples/upgradeable/v2/src/contract.rs	56	tp	
+stellar-contracts	panic-in-contract	examples/upgradeable/v2/src/contract.rs	60	tp	
+stellar-contracts	unchecked-arithmetic	examples/merkle-voting/src/contract.rs	66	tp	
+stellar-contracts	unchecked-arithmetic	examples/merkle-voting/src/contract.rs	72	tp	
+xycloans	contractmeta-missing	examples/moderc3156/src/lib.rs	13	tp	
+xycloans	contractmeta-missing	examples/simple/src/lib.rs	26	tp	
+xycloans	contractmeta-missing	factory/src/contract.rs	7	tp	
+xycloans	contractmeta-missing	pool/src/contract.rs	7	tp	
+xycloans	missing-auth	examples/simple/src/lib.rs	72	tp	
+xycloans	missing-reinit-guard	examples/moderc3156/src/lib.rs	17	tp	
+xycloans	missing-reinit-guard	examples/simple/src/lib.rs	72	tp	
+xycloans	panic-in-contract	examples/moderc3156/src/lib.rs	26	tp	
+xycloans	unchecked-arithmetic	examples/moderc3156/src/lib.rs	36	tp	
+private-payments	contractmeta-missing	contracts/asp-membership/src/lib.rs	107	tp	
+private-payments	contractmeta-missing	contracts/asp-non-membership/src/lib.rs	108	tp	
+private-payments	missing-ttl-extension	contracts/asp-non-membership/src/lib.rs	127	tp	calls soroban_utils::extend_instance only; the persistent entry is never extended
+private-payments	contractmeta-missing	contracts/circom-groth16-verifier/src/lib.rs	79	tp	
+private-payments	contractmeta-missing	contracts/pool-core/src/ext_data.rs	86	tp	
+private-payments	contractmeta-missing	contracts/pool-core/src/totals.rs	117	tp	
+private-payments	contractmeta-missing	contracts/pool-gvk/src/pool_gvk.rs	255	tp	
+private-payments	missing-ttl-extension	contracts/pool-gvk/src/pool_gvk.rs	313	tp	extend_contract and extend_instance only, never extend_persistent
+private-payments	contractmeta-missing	contracts/pool/src/pool.rs	225	tp	
+private-payments	missing-ttl-extension	contracts/pool/src/pool.rs	277	tp	writes DataKey::Admin to persistent; extend_contract and extend_instance are called but extend_persistent never is
+private-payments	contractmeta-missing	contracts/public-key-registry/src/lib.rs	173	tp	
+private-payments	panic-in-contract	contracts/public-key-registry/src/lib.rs	188	tp	expect on an instance read the constructor sets; opaque host error rather than a contract error
+private-payments	panic-in-contract	contracts/public-key-registry/src/lib.rs	196	tp	same shape as line 188
+private-payments	missing-ttl-extension	contracts/public-key-registry/src/lib.rs	274	fp	line 275 calls soroban_utils::extend_persistent on the same key; the extension is one line below the write but in another crate, so the single-file analysis cannot see it
+private-payments	contractmeta-missing	contracts/soroban-utils/src/event_chain.rs	143	tp	
+private-payments	contractmeta-missing	contracts/soroban-utils/src/ttl.rs	72	tp	
+private-payments	contractmeta-missing	contracts/soroban-utils/src/utils.rs	194	tp	
+trustless-work	contractmeta-missing	contracts/escrow/src/contract.rs	14	tp	
