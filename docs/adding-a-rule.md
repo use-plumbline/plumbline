@@ -14,7 +14,7 @@ make build         # binary into bin/
 make test          # the suite, with the race detector
 make lint          # gofmt, go vet, golangci-lint
 make run           # lint the sample contract in testdata/
-make corpus        # lint 319 files of real third-party contracts
+make corpus        # lint 905 files of real third-party contracts
 make corpus-check  # ...and fail if the counts left corpus/baseline.txt
 ```
 
@@ -342,10 +342,11 @@ by people who have never heard of Plumbline.
 make corpus
 ```
 
-This lints [319 files of real third-party contracts](corpus-run.md) — Stellar's
-`soroban-examples` and OpenZeppelin's `stellar-contracts` — pinned by commit, and
-prints per-rule counts. Because the corpus is pinned, **the numbers only move
-when Plumbline moves**, so your rule's count is your rule's doing.
+This lints [905 files of real third-party contracts](corpus-run.md) — SDF
+examples, audited production contracts, community contracts, and three controls
+chosen because they are expected to be clean — pinned by commit, and prints
+per-rule counts. Because the corpus is pinned, **the numbers only move when
+Plumbline moves**, so your rule's count is your rule's doing.
 
 `make corpus-check` compares against [`corpus/baseline.txt`](../corpus/baseline.txt)
 and fails on any difference. CI runs it. When your rule adds findings, that
@@ -367,12 +368,14 @@ them before a user does.
 ### What a bad number looks like
 
 There is no fixed threshold, but there is a worked example. `contractmeta-missing`
-shipped reporting **91 findings across 95 contract-declaring files — 96%**. Each
-was factually correct; the metadata really was absent. It was still wrong to ship
-that way, because a rule firing on 96% of idiomatic contracts is not finding
-defects, it is disagreeing with the ecosystem, and it teaches people to ignore
-everything else Plumbline says. The full write-up is in
-[corpus-run.md](corpus-run.md#contractmeta-missing--91-findings-and-a-problem).
+arrived reporting **91 findings across 95 contract-declaring files — 96%** of
+the corpus as it then was. On today's larger corpus it reports **149 across 161
+— 93%**. Each finding was and is factually correct; the metadata really is
+absent. It was still wrong to ship that way, because a rule firing on nine in
+ten idiomatic contracts is not finding defects, it is disagreeing with the
+ecosystem, and it teaches people to ignore everything else Plumbline says. The
+full write-up is in
+[corpus-run.md](corpus-run.md#contractmeta-missing--149-findings-and-a-hit-rate).
 
 If your rule's rate looks like that, narrow it before opening the pull request,
 and say what you narrowed it to.

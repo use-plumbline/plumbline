@@ -15,7 +15,7 @@ through this function reach a `require_auth` call?" — instead of matching text
 > **Status: early.** `main` has six rules. **The only published tag, `v0.1.0`,
 > has three** — `missing-auth`, `panic-in-contract` and `unchecked-arithmetic`
 > — so pinning `@v0.1.0` gets you those three and not the table below. The
-> rules are tested and checked against 341 files of real third-party contracts
+> rules are tested and checked against 905 files of real third-party contracts
 > so they do not fire on idiomatic Soroban; that run is published in
 > [docs/corpus-run.md](docs/corpus-run.md), measured on `main`, including what
 > it got wrong. Six rules is a floor under review, not coverage. See

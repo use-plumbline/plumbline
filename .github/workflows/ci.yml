@@ -139,7 +139,7 @@ jobs:
   # The corpus is pinned by commit in corpus/repos.txt, so the counts are
   # deterministic and only move when Plumbline moves. A diff against
   # corpus/baseline.txt therefore means this branch changed what Plumbline says
-  # about 300-odd files of real third-party contracts — which is a thing to
+  # about 905 files of real third-party contracts — which is a thing to
   # decide on deliberately, not to find out about after a release.
   #
   # contractmeta-missing shipped in #27 firing on 96% of the corpus. Nothing in

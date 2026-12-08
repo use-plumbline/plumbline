@@ -60,7 +60,7 @@ radius, not gatekeeping: a mistake in one rule is one wrong finding, while a
 mistake in the engine, the parser boundary or the config schema is silently
 wrong findings across every rule and every user at once.
 
-The corpus check exists for the same reason. It runs every rule against 319
+The corpus check exists for the same reason. It runs every rule against 905
 files of real third-party contracts pinned by commit, so a change that alters
 what Plumbline says about real code shows up as a diff rather than as a
 surprise after release.
