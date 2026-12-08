@@ -98,7 +98,7 @@ jobs:
 
       - name: Shell scripts must be valid
         run: |
-          shellcheck action/run.sh corpus/run.sh \
+          shellcheck action/run.sh corpus/run.sh corpus/classify.sh \
                      .github/scripts/merge-gate.sh \
                      .github/scripts/merge-gate.test.sh
 

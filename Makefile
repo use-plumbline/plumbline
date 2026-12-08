@@ -6,7 +6,7 @@ LDFLAGS := -X main.version=$(VERSION)
 # Paths passed to `make run`, e.g. make run ARGS="--format github testdata"
 ARGS ?= testdata/sample-contract
 
-.PHONY: help build test lint cover run corpus corpus-check clean
+.PHONY: help build test lint cover run corpus corpus-check corpus-classify clean
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -38,6 +38,9 @@ corpus: build ## Lint the pinned third-party corpus and report per-rule counts
 
 corpus-check: build ## Lint the corpus and fail if the counts left the baseline
 	@./corpus/run.sh --check
+
+corpus-classify: ## Reconcile the hand classification and print the published tables
+	@./corpus/classify.sh --check
 
 clean: ## Remove build output
 	rm -rf $(BIN_DIR) coverage.out
