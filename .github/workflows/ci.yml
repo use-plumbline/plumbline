@@ -26,7 +26,10 @@ jobs:
 
       - name: gofmt
         run: |
-          unformatted=$(gofmt -l .)
+          # Tracked files only, matching `make lint`. A checkout here is clean,
+          # but keeping the two commands identical means a contributor cannot
+          # get one answer locally and another in CI.
+          unformatted=$(git ls-files '*.go' | xargs gofmt -l)
           if [ -n "$unformatted" ]; then
             echo "These files need gofmt:"
             echo "$unformatted"

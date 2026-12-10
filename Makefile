@@ -18,8 +18,14 @@ build: ## Build the plumbline binary into bin/
 test: ## Run the test suite with the race detector
 	go test -race ./...
 
+# gofmt is pointed at the repository's own tracked Go files rather than at `.`.
+# A local Go toolchain unpacked into the working tree — .toolchain/ is
+# gitignored, and 269MB of it — is still walked by `gofmt -l .`, which buries
+# the repository's own files under thousands of lines about the toolchain's own
+# test data. That makes the target useless exactly when somebody is pinning
+# their Go version to match go.mod.
 lint: ## Check formatting, vet, and run golangci-lint
-	@unformatted=$$(gofmt -l . 2>/dev/null); \
+	@unformatted=$$(git ls-files '*.go' | xargs gofmt -l); \
 	if [ -n "$$unformatted" ]; then \
 		echo "gofmt needs to run on:"; echo "$$unformatted"; exit 1; \
 	fi
