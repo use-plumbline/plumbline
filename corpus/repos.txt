@@ -48,6 +48,18 @@ axelar-stellar  https://github.com/axelarnetwork/axelar-amplifier-stellar  6bcf0
 # one-shot initializer, which is where missing-reinit-guard has been wrong.
 xycloans  https://github.com/xycloo/xycloans  d9a7ae163e6c7120000532bf4b15b6a96b3a82bc
 
+# Nethermind's private payments implementation: the largest codebase in the
+# corpus, and the only one that is a privacy protocol. It is here because size
+# is its own test — a rule that is right on a 20-file repository can be wrong
+# at scale, and it also carries the most non-contract Rust, which is where a
+# rule that reads too widely starts reporting on code no user can call.
+private-payments  https://github.com/NethermindEth/stellar-private-payments  8b16f82b37f462475c21158a863229fe15760c87
+
+# Trustless Work's escrow: a small production contract holding other people's
+# funds, with milestone release logic. Included as a counterweight to the
+# reference repositories — it is written to ship, not to teach.
+trustless-work  https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar  f0b706eaf6e98aa83bf4f95df42857b5d4c8e847
+
 # --- Controls: no error or warning expected ----------------------------------
 
 # Script3's governor. The code an auditor would hold up as the reference for

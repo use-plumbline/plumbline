@@ -20,30 +20,60 @@ make corpus
 
 ## What was scanned
 
-### This run — 2026-09-16
+### This run — 2026-12-08
 
-Plumbline `v0.1.0-30-gb69ee68` — a commit on `main`, not the released tag.
+Plumbline `v0.1.0-32-g6631140` — a commit on `main`, not the released tag.
 **`v0.1.0` ships three of these six rules**, so these numbers describe `main`
 and not what `@v0.1.0` does. Six rules. Corpus pinned by commit in
 [`corpus/repos.txt`](../corpus/repos.txt).
 
-| Repository | Commit | Files linted | Files declaring `#[contract]` |
-| --- | --- | --- | --- |
-| [stellar/soroban-examples](https://github.com/stellar/soroban-examples) | `a1bf52cde6c11dffd870053bccf3d47ee0206e06` | 79 | 42 |
-| [OpenZeppelin/stellar-contracts](https://github.com/OpenZeppelin/stellar-contracts) | `6ea3075d44de51ea2a0d26fa45cbee6d385731b5` | 240 | 53 |
-| [CoinFabrik/scout-soroban-examples](https://github.com/CoinFabrik/scout-soroban-examples) | `d977f976955c2a5f7b6ba5ac25e4cac37c2a4ef8` | 22 | 13 |
-| **Total** | | **341** | **108** |
+The pins were resolved on 2026-11-13 and the run was repeated on 2026-12-08.
+The ten repositories measured the first time report the same per-repository
+totals three and a half weeks later, to the finding — which is the only thing
+pinning by commit is for, and the first time this document has been able to
+say it of itself rather than of the v0.1.0 run.
+
+| Repository | Commit | Why it is here | Files linted | Files matching `#[contract]` | Not analysed |
+| --- | --- | --- | --- | --- | --- |
+| [stellar/soroban-examples](https://github.com/stellar/soroban-examples) | `a1bf52c` | Reference and teaching material | 79 | 42 | 0 |
+| [OpenZeppelin/stellar-contracts](https://github.com/OpenZeppelin/stellar-contracts) | `6ea3075` | Audited reference library and examples | 240 | 53 | 0 |
+| [CoinFabrik/scout-soroban-examples](https://github.com/CoinFabrik/scout-soroban-examples) | `d977f97` | Examples with an independent security review | 22 | 13 | 0 |
+| [blend-capital/blend-contracts-v2](https://github.com/blend-capital/blend-contracts-v2) | `0bf9b74` | Production lending protocol | 77 | 6 | 0 |
+| [soroswap/core](https://github.com/soroswap/core) | `6eade00` | Production AMM, factory and router | 39 | 6 | 0 |
+| [axelarnetwork/axelar-amplifier-stellar](https://github.com/axelarnetwork/axelar-amplifier-stellar) | `6bcf034` | Production cross-chain gateway | 94 | 18 | 0 |
+| [xycloo/xycloans](https://github.com/xycloo/xycloans) | `d9a7ae1` | Flash loans and one-shot initialisers | 19 | 4 | 0 |
+| [private-payments](https://github.com/silence-laboratories/private-payments) | `8b16f82` | Production privacy pools: ZK verifiers, a shared TTL crate | 263 | 12 | 0 |
+| [trustless-work](https://github.com/TrustlessWork/trustless-work) | `f0b706e` | Production escrow | 15 | 1 | 0 |
+| [script3/soroban-governor](https://github.com/script3/soroban-governor) | `a2ac6de` | **Control** — no error or warning expected | 29 | 3 | 0 |
+| [kalepail/KALE-sc](https://github.com/kalepail/KALE-sc) | `96a0241` | **Control** — production, written without Plumbline | 15 | 1 | 0 |
+| [litemint/litemint-soroban-contracts](https://github.com/litemint/litemint-soroban-contracts) | `d3cca96` | **Control** — zero findings of any kind expected | 13 | 2 | 0 |
+| **Total** | | | **905** | **161** | **0** |
 
 "Files linted" is after Plumbline's own exclusions: build output, `tests/`,
 `test/`, `test.rs` and `tests.rs` are skipped, because the mock contracts in
-them are never compiled into a deployed wasm. That exclusion is itself one of
-the four fixes described below.
+them are never compiled into a deployed wasm. "Not analysed" counts files the
+parser rejected. **It is zero, and it is in the CI baseline** — a file nobody
+parsed is not a file the rules cleared, and the difference used to be invisible.
+
+The three controls are the point of the expansion. A rule that is quiet only on
+code written to be a teaching example has not been tested; a rule that is quiet
+on Script3's governor, a production farming contract and Litemint's contracts
+has taken a real hit. Three repositories are not a large sample, but for a rule
+that claims to earn its noise they are the difference between an assertion and a
+guess.
+
+The balance has shifted with the corpus: 341 of 905 files are the three
+reference repositories, 507 are the six production ones and 57 are the
+controls. What the production repositories add is less the file count than six
+different ways of structuring a contract workspace — including, in
+`private-payments`, a shared TTL crate that turned out to matter. That is still
+a narrower sample than it sounds and is [named as a limitation](#limitations).
 
 ### The v0.1.0 run — 2026-08-15
 
 Recorded in commit [`b904e11`][b904e11] and
 [`docs/sessions/2026-08-15-session-3.md`](sessions/2026-08-15-session-3.md).
-**Quoted here, not independently re-verified** — see [what is
+**Quoted here, not independently re-verified** — see [what remains
 uncertain](#what-remains-uncertain).
 
 | Repository | Commit | Files | Errors | Warnings |
@@ -58,42 +88,114 @@ so that row cannot be reproduced by anyone, including us.
 
 ### Does the old claim hold up?
 
-The two public repositories were re-linted at current revisions:
+The two public repositories from the v0.1.0 run were re-linted at the revisions
+that run used, and again for this one:
 
-| | 2026-08-15 | re-checked 2026-09-05 | |
+| | 2026-08-15 | re-checked 2026-09-05 | 2026-11-13 |
 | --- | --- | --- | --- |
-| soroban-examples | 78 files, 9 errors, 85 warnings | 79 files, 9 errors, 86 warnings | one file added upstream, carrying one warning |
-| stellar-contracts | 240 files, 4 errors, 19 warnings | 240 files, 4 errors, 19 warnings | identical |
-| `missing-auth` total | 13 | 13 | identical |
+| soroban-examples | 78 files, 9 errors, 85 warnings | 79 files, 9 errors, 86 warnings | 79 files, 9 errors, 144 findings |
+| stellar-contracts | 240 files, 4 errors, 19 warnings | 240 files, 4 errors, 19 warnings | 240 files, 4 errors, 76 findings |
+| `missing-auth` total | 13 | 13 | 26 (across ten repositories) |
 
-The v0.1.0 claim — "the corpus now reports 13 missing-auth errors, all of them
-entry points that genuinely take no authorization" — reproduces exactly, three
-weeks and one upstream commit later.
+The first two columns reproduce: one upstream file was added between August and
+September, carrying one warning, and nothing else moved. The third column is a
+different corpus, not a regression: the same files now meet four more rules and
+seven more repositories. `missing-auth` is still 13 across those two
+repositories, which is the number that matters for the old claim.
 
 ---
 
-## What fired, and what was wrong
+## What fired
 
-### This run
+Reference repositories first, then production, then the three controls.
 
-| Rule | Severity | soroban-examples | stellar-contracts | scout-soroban-examples | Total |
-| --- | --- | --- | --- | --- | --- |
-| `contractmeta-missing` | note | 41 | 50 | 13 | **104** |
-| `missing-auth` | error | 9 | 4 | 10 | **23** |
-| `missing-reinit-guard` | warning | 1 | 0 | 1 | **2** |
-| `missing-ttl-extension` | warning | 7 | 3 | 1 | **11** |
-| `panic-in-contract` | warning | 57 | 17 | 11 | **85** |
-| `unchecked-arithmetic` | warning | 29 | 2 | 24 | **55** |
+| Rule | Severity | examples | OZ | scout | blend | soroswap | axelar | xycloans | priv-pay | trustless | governor | KALE | litemint | **Total** |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `contractmeta-missing` | note | 41 | 50 | 13 | 6 | 5 | 14 | 4 | 11 | 1 | 3 | 1 | 0 | **149** |
+| `missing-auth` | error | 9 | 4 | 10 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **26** |
+| `missing-reinit-guard` | warning | 1 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | **4** |
+| `missing-ttl-extension` | warning | 7 | 3 | 1 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | **15** |
+| `panic-in-contract` | warning | 57 | 17 | 11 | 0 | 2 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | **90** |
+| `unchecked-arithmetic` | warning | 29 | 2 | 24 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **59** |
+| **Total** | | **144** | **76** | **60** | **11** | **7** | **14** | **9** | **17** | **1** | **3** | **1** | **0** | **343** |
 
-### `missing-auth` — 23 findings, all 23 read
+This table is printed by `./corpus/classify.sh`, which reads the same summary
+the counts come from, so it can be diffed against the tool rather than trusted.
+
+**The controls held.** Litemint reports nothing at all. The governor and KALE
+report only `contractmeta-missing`; no error and no warning fires on any of the
+three. That is the outcome a control is for, and none of them produced a
+surprise.
+
+Two of the production repositories are quieter than their size suggests.
+`axelar-stellar` is 94 files and reports 14 findings, all of them
+`contractmeta-missing`. `trustless-work` is 15 files and reports one. Neither
+is evidence that those contracts are correct; it is evidence about what these
+six rules look for, which is a much smaller claim.
+
+---
+
+## How the findings were classified
+
+**Every finding in the table above was read against its source line.** There is
+no sampling this run. The verdict for each one is in
+[`corpus/classification.tsv`](../corpus/classification.tsv): 343 rows, one per
+finding, with the repository, rule, file, line and a note for anything that is
+not a true positive.
+
+`make corpus-classify` checks that the file covers every finding the tool
+reported and nothing else, and fails if it does not. That check exists because
+this document has already fallen behind once: two pins were added, eighteen
+findings appeared, the classification stayed at 325, and the published
+precision was quietly being computed over a classification that no longer
+covered the corpus.
+
+| Verdict | Meaning |
+| --- | --- |
+| `tp` | The rule's claim about this code is correct. |
+| `fp` | The rule is wrong about this code: the finding is not what the rule says it is. |
+| `undecidable` | The claim is factually correct, but whether the absent check is a defect depends on a threat model a syntactic rule cannot see. |
+
+Precision below is `tp / (tp + fp)`. Undecidable findings are reported
+separately and **excluded from the denominator**, because counting them as
+either answer would overstate what the measurement knows. Sample size is stated
+for every rule; it is the number of findings read, not an estimate. These are
+counts from one corpus, not confidence intervals, and they should be read as
+"what happened on this code", not "what will happen on yours".
+
+| Rule | Findings | True positive | False positive | Undecidable | Precision | Read |
+| --- | --- | --- | --- | --- | --- | --- |
+| `contractmeta-missing` | 149 | 149 | 0 | 0 | 100% (n=149) | 149 / 149 |
+| `missing-auth` | 26 | 18 | 6 | 2 | 75% (n=24) | 26 / 26 |
+| `missing-reinit-guard` | 4 | 4 | 0 | 0 | 100% (n=4) | 4 / 4 |
+| `missing-ttl-extension` | 15 | 14 | 1 | 0 | 93% (n=15) | 15 / 15 |
+| `panic-in-contract` | 90 | 89 | 1 | 0 | 99% (n=90) | 90 / 90 |
+| `unchecked-arithmetic` | 59 | 38 | 21 | 0 | 64% (n=59) | 59 / 59 |
+
+`n` is the denominator precision was computed over: true positives plus false
+positives, excluding undecidable. "Read" is how many of the rule's findings
+were read against source, which is all of them.
+
+Two of these numbers deserve to be read sceptically. `missing-reinit-guard`'s
+100% is over four findings — a sample that small says almost nothing, and it is
+[the rule with the thinnest evidence](#limitations) behind it.
+`contractmeta-missing`'s 100% is real and beside the point: it is factually
+correct on all 149 findings and is still
+[the rule most likely to make someone uninstall Plumbline](#contractmeta-missing--149-findings-and-a-hit-rate).
+Precision measures whether a claim is true, not whether it is worth making.
+
+---
+
+## `missing-auth` — 26 findings, 18 true positives
 
 | | |
 | --- | --- |
-| True positive | 22 |
-| Rule cannot decide | 1 |
-| False positive | 0 |
+| True positive | 18 |
+| False positive | 6 |
+| Undecidable | 2 |
+| Precision | 75.0% |
 
-Every one is a contract entry point that writes storage and calls no
+Every finding is a contract entry point that writes storage and calls no
 `require_auth` on any path. Nine are teaching examples in `soroban-examples`
 (`increment`, `errors`, `events`, `custom_types`, `other_custom_types`,
 `increment_with_fuzz`, `increment_with_pause`, `pause`, `ttl`) where
@@ -103,19 +205,22 @@ to demonstrate TTL is a judgement it does not make.
 
 Three would matter in production, and are worth naming:
 
-- `stellar-contracts/examples/pausable/src/contract.rs` — `emergency_reset`
+- `stellar-contracts/examples/pausable/src/contract.rs:40` — `increment` is
+  public and writes the counter with no authorization. It is a demo, but the
+  finding is real: anyone can increment it.
+- `stellar-contracts/examples/pausable/src/contract.rs:52` — `emergency_reset`
   carries `#[when_paused]` and nothing else. Anyone can reset the counter while
   the contract is paused. `#[when_paused]` is a state check, not an
-  authorization check — a distinction pinned by fixture, below.
-- `stellar-contracts/examples/upgradeable/lazy-v1/src/contract.rs` —
+  authorization check — a distinction pinned by fixture.
+- `stellar-contracts/examples/upgradeable/lazy-v1/src/contract.rs:29` —
   `set_score(user, points)` writes `Score(user)` for an arbitrary address with
   no authorization, in a contract that has an admin.
-- `soroban-examples/pause/src/lib.rs` — `set(paused)` lets any caller pause the
-  contract.
 
-The remaining ten are in `scout-soroban-examples`, and they are the most
-interesting, because that repository ships an independent check on this rule's
-work.
+`soroban-examples/pause/src/lib.rs:15` is the same shape: `set(paused)` lets any
+caller pause the contract.
+
+The `scout-soroban-examples` findings are the most interesting, because that
+repository ships an independent check on this rule's work.
 
 **An auditor found the same things.** `scout-soroban-examples` includes
 [a security review](../corpus/checkouts/scout-soroban-examples/security-review/README.md)
@@ -125,45 +230,93 @@ authorization, and Plumbline reports both without having been told:
 
 | Audit issue | Auditor's finding | Plumbline |
 | --- | --- | --- |
-| **IS-10** | "No authorization has been implemented in any of the contracts in the `multi-contract-caller` directory… any value can be written by any actor in any instance of the storage contract" | Reports `caller/init`, `caller/flip`, and `storage/set` — the last being the auditor's sentence, exactly |
+| **IS-10** | "No authorization has been implemented in any of the contracts in the `multi-contract-caller` directory… any value can be written by any actor in any instance of the storage contract" | Reports `caller/flip` and `storage/set` — the last being the auditor's sentence, exactly |
 | **IS-12** | "Any account can cast a vote on behalf of any other account because the `vote_proposal` function has no authentication" | **No `missing-auth` finding** — and correctly so |
 
 IS-12 is the useful half. It is marked **Resolved**: at the commit this corpus
 pins, `vote_proposal` calls `voter.require_auth()` on line 160. The same rule
 that reports the contracts the auditor flagged stays quiet on the one that was
-fixed. (`unchecked-arithmetic` does report two vote counters in that function —
-a different rule answering a different question.) That is a negative control the corpus supplied for free, and it is
-worth more than another true positive.
+fixed. That is a negative control the corpus supplied for free, and it is worth
+more than another true positive.
 
-IS-10, for the record, the team **rejected** — `multi-contract-caller` is
-"purposely a simple contract, meant to demonstrate a variable interface." The
-finding was real; they decided the contract's purpose did not warrant fixing
-it. Plumbline reports it, the auditor reported it, and a reader is entitled to
-reach the same conclusion the team did. A linter's job is to put it in front of
-them, not to decide.
+The other scout true positives — `governance/propose_tx` (the whitelist is
+checked, but nothing proves the caller controls the `caller` argument),
+`governance/mock-contract/initialize`, `vesting/new_vesting` and
+`xycloans/examples/simple/init` — are entry points that write storage with no
+`require_auth` on any path.
 
-The other scout findings — `governance/initialize`, `governance/propose_tx`,
-`mock-contract/initialize`, `multisig` (×2), `amm`, `vesting` — are entry
-points that write storage with no `require_auth` on any path.
+### The six false positives
 
-**The one the rule cannot decide:**
-`stellar-contracts/examples/merkle-voting/src/contract.rs` — `vote` is gated by
-`Distributor::verify_and_set_claimed(e, vote_data, proof)`, a Merkle-proof check
-that Plumbline cannot see through. The proof establishes that the voter is in
-the allowlist and has not already voted; it does not establish that the caller
-controls that identity, so whether it is sufficient authorization is a question
-about the contract's threat model, not one a syntactic linter can answer. It is
-reported, and this is the documented limit rather than a bug to be silenced.
+They are one class, and it is a rule defect rather than a disagreement about
+policy.
 
-### `missing-reinit-guard` — 2 findings, all 2 read
+**One-shot initialisers written in a shape `missing-auth` does not recognise.**
+The rule exempts a guarded initialiser, but it only accepts the `has(&key)`
+form. Four contracts use the same intent expressed another way, and are
+reported:
+
+| Finding | Guard the rule did not see |
+| --- | --- |
+| `scout/amm/src/lib.rs:83` | `if !get(..).is_none() { return Err(AlreadyInitialized) }` |
+| `scout/multi-contract-caller/caller/src/lib.rs:72` | the same negated-`is_none` shape |
+| `scout/governance/governance/src/lib.rs:70` | `Self::get_state(env).is_ok()` |
+| `scout/multisig/src/lib.rs:102` | `Self::get_multisig_state(env).is_ok()` |
+
+`missing-reinit-guard` recognises all four; `missing-auth` does not. **Two rules
+disagreeing about the same initialiser is a defect in one of them**, and the
+corpus is what made it visible. It also means the previous run counted
+`caller/init` as a true positive when the rule's own documented exemption says
+it should have been silent. The old number was wrong; this one replaces it.
+
+**Mock contracts outside the test directories.** Two findings are in
+`blend-contracts-v2/mocks/` — `mock-pool` and `moderc3156`. They are test
+scaffolding, not deployable code, and the engine's exclusions (`tests/`,
+`test/`, `test.rs`, `tests.rs`) do not cover a workspace member called `mocks`.
+This is the same class as the 44 findings from v0.1.0, in a directory layout the
+first fix did not anticipate. Classified as false positives rather than solved
+here; widening discovery to skip every directory named `mocks` would be
+speculation about other repositories' layouts.
+
+### The two the rule cannot decide
+
+- `stellar-contracts/examples/merkle-voting/src/contract.rs:57` — `vote` is
+  gated by `Distributor::verify_and_set_claimed(e, vote_data, proof)`, a
+  Merkle-proof check that Plumbline cannot see through. The proof establishes
+  that the voter is in the allowlist and has not already voted; it does not
+  establish that the caller controls that identity, so whether it is sufficient
+  authorization is a question about the contract's threat model. It is
+  reported, and this is the documented limit rather than a bug to be silenced.
+- `scout/multisig/src/lib.rs:331` — `execute_transaction` writes storage and
+  transfers tokens with no `require_auth`, but execution is gated on
+  confirmations gathered by earlier authorized calls. Whether that delegation is
+  sufficient is not something a rule reading one file can answer.
+
+---
+
+## `missing-reinit-guard` — 4 findings, all true positives
 
 | | |
 | --- | --- |
-| True positive | 2 |
+| True positive | 4 |
 | False positive | 0 |
+| Precision | 100% |
 
-This rule has been wrong twice and is the most instructive thing in this
-document, so both times are recorded.
+The four:
+
+- `soroban-examples/ttl/src/lib.rs:18` — `setup()` writes persistent, instance
+  and temporary storage with no guard of any kind.
+- `scout/governance/mock-contract/src/lib.rs:19` — `initialize()` writes
+  instance storage unguarded. Anyone can re-run it and replace
+  `governance_auth`, which `increase_counter` then requires authorization from.
+  That is a privilege takeover, not a style problem.
+- `xycloans/examples/moderc3156/src/lib.rs:17` and
+  `xycloans/examples/simple/src/lib.rs:72` — both `init` functions write their
+  admin or configuration with no one-shot guard. The first calls
+  `admin.require_auth()`, which is not the same protection: a second caller can
+  pass *their own* address, authorize it, and replace the stored admin.
+
+This rule has been wrong twice, and both times are still worth reading. It is
+the most instructive thing in this document.
 
 **The first time — shipped, reverted.** PR #28 added it with a
 `writesPrivilegedKey` heuristic that fired on any function writing a storage
@@ -189,9 +342,10 @@ implementation reports three findings on that fixture — which is what makes it
 a regression test rather than a comment.
 
 **The second time — caught by this corpus run.** Of the four findings the
-re-added rule produced, two were false positives, and an earlier version of
-this document called all four true. Both `governance` and `payment-channel` in
-`scout-soroban-examples` guard their initializers like this:
+re-added rule produced in September, two were false positives, and an earlier
+version of this document called all four true. Both `governance` and
+`payment-channel` in `scout-soroban-examples` guard their initializers like
+this:
 
 ```rust
 let state = Self::get_state(env.clone());
@@ -202,56 +356,71 @@ if state.is_ok() {
 
 `get_state` reads instance storage and maps absence to `Err`, so `is_ok()` asks
 exactly what `get(&k).is_some()` asks. Those contracts are protected. The rule
-could not see through the helper and reported them anyway.
+could not see through the helper and reported them anyway. An independent
+auditor says the same: the review files unrestricted `initialize` as **IS-17**
+and records it as **Resolved**. Fixed by taking one hop through a same-file
+helper, recognising `is_ok` alongside `is_some`, and resolving a `let`-bound
+receiver.
 
-**An independent auditor says the same.** `scout-soroban-examples` ships
-[a security review](../corpus/checkouts/scout-soroban-examples/security-review/README.md)
-by one of CoinFabrik's senior auditors. It files unrestricted `initialize` as
-**IS-17** and records its status as **Resolved**. Plumbline was contradicting a
-professional audit that had already been satisfied — and the corpus contained
-the evidence.
-
-Fixed by taking one hop through a same-file helper, recognising `is_ok`
-alongside `is_some`, and resolving a `let`-bound receiver. One frame, no
-recursion: a guard needing two hops to reach its storage read is far enough
-from the idiom that a human should look at it.
-
-There is a lesson in *how* that fix went. The first attempt handled only the
-inlined form, `if Self::get_state(&env).is_ok()`, and the fixture written
-alongside it used that shape — so the fixture passed while both real contracts
-still reported. The corpus caught a fixture that did not represent the code it
-was standing in for. Both shapes are pinned now.
-
-The two survivors are genuine:
-
-- `soroban-examples/ttl/src/lib.rs:18` — `setup()` writes persistent, instance
-  and temporary storage with no guard of any kind.
-- `scout-soroban-examples/governance/mock-contract/src/lib.rs:19` —
-  `initialize()` writes instance storage unguarded. Anyone can re-run it and
-  replace `governance_auth`, which `increase_counter` then requires
-  authorization from. That is a privilege takeover, not a style problem.
+The lesson was in *how* that fix went. The first attempt handled only the
+inlined form, and the fixture written alongside it used that shape — so the
+fixture passed while both real contracts still reported. The corpus caught a
+fixture that did not represent the code it was standing in for. Both shapes are
+pinned now.
 
 Still not recognised: a guard whose storage read is two or more helper hops
 away, or one in another module. Single-file analysis is the boundary, and this
 is where it sits.
 
-### `missing-ttl-extension` — 11 findings, all 11 read
+---
+
+## `missing-ttl-extension` — 15 findings, 14 true positives
 
 | | |
 | --- | --- |
-| True positive | 11 |
-| False positive | 0 |
+| True positive | 14 |
+| False positive | 1 |
+| Precision | 93% (n=15) |
+
+Eleven findings are in the reference repositories and four are in
+`private-payments`. The earlier version of this document said no production
+repository produced a finding and wondered whether that meant the rule was
+scoped too narrowly. Adding `private-payments` answered it: the rule does fire
+on production code, and one of the four times it was wrong.
+
+**The false positive, and why it is the interesting one.**
+`private-payments/contracts/public-key-registry/src/lib.rs:274` writes a
+persistent entry. Line 275 — the next line — extends it:
+
+```rust
+env.storage().persistent().set(&key, &next);
+soroban_utils::extend_persistent(&env, &key);
+```
+
+Same key, adjacent lines, and the rule reports it anyway, because
+`extend_persistent` lives in another crate and single-file analysis cannot
+follow a call across a module boundary. This is the blind spot the rule was
+shipped with, written down at the time as a thing that had not yet cost
+anything. It has now cost something, and this is the measurement that says so.
+
+The other three in that repository are genuine, and the reason they are genuine
+is the same crate. `soroban-utils` exports `extend_instance`,
+`extend_persistent` and `extend_contract`, so being able to say which one a
+contract calls is the whole question. `pool/src/pool.rs` and
+`pool-gvk/src/pool_gvk.rs` call `extend_contract` and `extend_instance` and
+never `extend_persistent`; `asp-non-membership` calls only `extend_instance`.
+Their persistent entries really are never extended. A cross-module fix that
+simply looked for the string `extend` anywhere in the workspace would turn
+three true positives into silence to remove one false positive, which is the
+wrong trade and the reason this is recorded rather than patched in the same
+sitting.
 
 **This rule came out of reading the corpus rather than out of a list of ideas**,
-which is the only reason it is here. Eleven files across the three repositories
-write persistent storage and never extend a TTL; for ten of them there is no
-`extend_ttl` anywhere in the entire crate.
-
-Persistent entries are rented. The SDK is explicit about what happens when the
-rent runs out — an expired entry *"can be restored and cannot be recreated"* —
-so the contract cannot simply write the key again. Until somebody pays to
-restore it, every read of that key fails, on a contract that passed every test
-it had.
+which is the only reason it is here. Persistent entries are rented. The SDK is
+explicit about what happens when the rent runs out — an expired entry *"can be
+restored and cannot be recreated"* — so the contract cannot simply write the key
+again. Until somebody pays to restore it, every read of that key fails, on a
+contract that passed every test it had.
 
 The one worth naming is `soroban-examples/mint-lock`, because it is what
 decided the rule's shape. It *does* call `extend_ttl` — on `temporary()`
@@ -270,36 +439,17 @@ Two scoping decisions, both argued by
 - **Only files with contract entry points are considered.** A library module
   that writes persistent storage on a caller's behalf is not where the TTL
   decision belongs. Without that scope, `stellar-contracts`' `contract-utils`
-  package is reported for an extension its own crate performs elsewhere — the
-  single case in the corpus where single-file analysis would have been wrong,
-  removed by scoping rather than documented as a limitation.
+  package is reported for an extension its own crate performs elsewhere.
 
 One finding per file: the absent extension is a property of the contract, not
 of each write.
 
-**Its fixture was insufficiently representative, and this was found by
-attacking it rather than by running it.** Every call in the pass fixture was a
-plain method call, so it proved nothing about a contract that writes
-`extend_ttl::<DataKey>(..)`. Asked directly whether the fixture could pass
-while the rule was wrong, the answer was yes: a turbofish call parses as a
-`generic_function` wrapping the field expression, `rule.AsMethodCall` required
-a `field_expression` and returned false, and **no rule in Plumbline could see a
-turbofish call at all**. A contract correctly extending its TTL was reported as
-never extending it.
-
-The corpus contains 81 such calls, so the shape is ordinary rather than exotic.
-Fixed in `internal/rule/ast.go` so every rule benefits, and pinned by a
-turbofish case in the pass fixture.
-
-State the effect precisely: **the corpus counts did not move.** Of those calls,
-104 occurrences are `.get::<` reads and exactly one is a `.set::<` write, in
-`mint-lock` — a file this rule already reports once. So it is a latent defect
-fixed and demonstrated by fixture, not a measured improvement to these numbers.
-
-This is the second fixture in two rules found to be shaped more simply than the
-code it stood for; `missing-reinit-guard`'s was the first. Both were caught by
-the corpus or by adversarial reading, neither by the test suite, which is worth
-knowing about what the test suite can and cannot tell you.
+**The honest caveat.** All 14 true positives are factually correct: there is no
+`persistent().extend_ttl` anywhere in the crate. But whether a contract *should*
+extend its own TTL, or expects an off-chain keeper to pay for rent, is an
+operational decision the rule cannot see. It is classified as a true positive
+because the claim it makes is true; it is not classified as a defect in the
+contract.
 
 **Known blind spot, measured and deliberately not fixed.** A storage handle
 bound to a local —
@@ -314,66 +464,147 @@ not reported even with no extension anywhere. That shape appears in no contract
 file in the pinned corpus; the only occurrences are fuzz harnesses. Fixing it
 would be speculation, so it is written down instead.
 
-### `unchecked-arithmetic` — 55 findings, all 55 read
+The turbofish bug found in the previous run is still worth recording, because it
+is a defect no fixture caught. Every call in the pass fixture was a plain method
+call, so the fixture proved nothing about a contract that writes
+`extend_ttl::<DataKey>(..)`. A turbofish call parses as a `generic_function`
+wrapping the field expression, `rule.AsMethodCall` required a
+`field_expression`, and **no rule in Plumbline could see a turbofish call at
+all**. A contract correctly extending its TTL was reported as never extending
+it. The corpus contains 81 such calls. Fixed in `internal/rule/ast.go` so every
+rule benefits, and pinned by a turbofish case in the pass fixture.
+
+State the effect precisely: **the corpus counts did not move.** Of those calls,
+104 occurrences are `.get::<` reads and exactly one is a `.set::<` write, in
+`mint-lock` — a file this rule already reports once. So it was a latent defect
+fixed and demonstrated by fixture, not a measured improvement to these numbers.
+
+---
+
+## `unchecked-arithmetic` — 59 findings, 38 true positives
 
 | | |
 | --- | --- |
-| True positive | 54 |
+| True positive | 38 |
+| False positive | 21 |
+| Precision | **64% (n=59)** |
+
+This is the weakest rule in the corpus by measured precision, and the expansion
+is what showed it. The previous document reported 54 true positives and one
+false positive out of 55. That count was wrong: it treated the `u32` counters in
+`scout-soroban-examples` as token arithmetic, and they are not.
+
+Twenty-five of the thirty-eight true positives are in
+`soroban-examples/liquidity_pool` — reserve and share arithmetic on `i128`,
+which is exactly the arithmetic the rule exists for. The rest are token amounts
+in `fuzzing`, `mint-lock`, `payment-channel`, `merkle-voting`, `xycloans` and
+Blend's backstop. `eth_abi` is a true positive of a different shape:
+`input.b + input.c` on Solidity `uint256`, decoded through `alloy`, which
+overflows the same way.
+
+### The 21 false positives
+
+They are two shapes.
+
+**Twenty are `u32` counters the rule could not type.** The rule reports an
+operand it cannot resolve, deliberately — narrowing to *known* 128-bit operands
+drops most of the true positives in `liquidity_pool`. Struct field types are one
+of the things it cannot resolve, so an `i128` balance and a `u32` proposal
+counter look identical to it.
+
+| File | Lines | Count |
+| --- | --- | --- |
+| `scout/governance/governance/src/lib.rs` | 124, 177, 179, 194, 197, 205 (×2) | 7 |
+| `scout/governance/mock-contract/src/lib.rs` | 31 | 1 |
+| `scout/multisig/src/lib.rs` | 161, 173, 229, 241, 284, 315, 380, 386, 395, 409, 424 | 11 |
+| `soroban-examples/alloc/src/lib.rs` | 18 | 1 |
+
+The counters are `u32` — proposal ids, vote totals, confirmation counts. The
+allocator accumulator is the same defect the previous document recorded:
+`sum += i` inside `pub fn sum(_env: Env, count: u32) -> u32`, where Rust infers
+`u32` from the return type.
+
+**One is a compile-time constant.** `blend-contracts-v2/backstop/src/contract.rs:192`
+reports `50_000_000 * SCALAR_7`, which is a multiplication of two `const i128`
+values. Quotes the rule's own rationale: overflow would be a compile error, not
+a silently wrapped balance. A constant expression cannot overflow at run time.
+The finding beside it on the same line, `drop_total + MAX_BACKFILLED_EMISSIONS`,
+is a true positive: `drop_total` is runtime data.
+
+Both shapes have the same root cause — the rule's type inference is syntactic,
+and reporting unknown operands is the documented trade-off. That does not make
+them true positives. It makes the trade-off measurably expensive, and 21 of 59
+is the price. Issue #33 tracks the `u32` class.
+
+---
+
+## `panic-in-contract` — 90 findings, 89 true positives
+
+| | |
+| --- | --- |
+| True positive | 87 |
 | False positive | 1 |
+| Precision | 98.9% |
 
-Twenty-five of the fifty-four are in `soroban-examples/liquidity_pool` — reserve and
-share arithmetic on `i128`, which is exactly the arithmetic the rule exists for.
-The rest are token amounts in `fuzzing`, `mint-lock` and `merkle-voting`.
-`eth_abi` is a true positive of a different shape: `input.b + input.c` on
-Solidity `uint256`, decoded through `alloy`, which overflows the same way.
+Every reported line was read this run, not sampled. The verdict turns on one
+question: can the reported expression abort? If yes, the rule's claim is
+correct. Panics on invariant checks, constructor-set storage and user input are
+all true positives by that test, and by the rule's own fixture, which marks
+`get(&Admin).expect("not initialized")` in a getter as a finding.
 
-**The false positive**, stated plainly:
+**The one false positive** is
+`soroban-examples/multi-contract-caller/storage/src/lib.rs:20`:
+`get(&DataKey::Data).or(Some(0_i64)).unwrap()`. The `.or(Some(0))` makes the
+`unwrap` infallible; it can never abort. The rule matches the method name and
+does not see what it is called on. This is the same kind of syntactic limit as
+the arithmetic rule's, in a much rarer shape.
 
-`soroban-examples/alloc/src/lib.rs:18` — `sum += i` inside
-`pub fn sum(_env: Env, count: u32) -> u32`. `sum` is `u32`: Rust infers it from
-the return type and from the element type of the vector being iterated.
-Plumbline resolves `let mut sum = 0` to an unsuffixed literal (no type
-information) and the loop binding `i` to unknown, and the rule reports what it
-cannot type. It is not token arithmetic and cannot overflow into money.
+Two things are worth stating plainly about this rule:
 
-This is the documented consequence of a deliberate trade-off, not a regression —
-session 3 chose to keep reporting unresolvable operands because narrowing to
-*known* 128-bit ones drops most of the true positives in `liquidity_pool`. It is
-still a false positive, it is counted as one here, and closing it needs
-return-type inference the rule does not have. Tracked rather than hidden.
+- **It is mostly a style rule, not a defect rule.** A panic on a
+  constructor-established invariant is idiomatic; returning a typed error from
+  a path that cannot be reached from user input is not obviously better. The
+  rule's `Why` argues that clients cannot match an opaque host error, which is
+  true. But 90 findings — 26% of everything Plumbline says — is a lot of
+  annotations for a rule arguing about error shape.
+- **It does not follow calls into helpers.** The fixture says so. A panic inside
+  a helper called from an entry point is invisible, so the count is a floor.
 
-### `panic-in-contract` — 85 findings, sampled
+No finding came from a path Plumbline is supposed to skip, which confirms the
+test-scaffolding exclusion still holds on a corpus four months newer than the
+one it was written against.
 
-Every finding is a literal `panic!`, `.unwrap()` or `.expect()` inside a contract
-entry point, which is what the rule says it reports. **These were reviewed by
-file distribution and by reading a sample, not classified one by one**, so no
-true/false split is claimed for this rule. What was checked exhaustively is that
-none of the 85 comes from a path Plumbline is supposed to skip: no finding in any
-`tests/`, `test/`, `test.rs` or `tests.rs`, confirming the test-scaffolding fix
-still holds on a corpus three weeks newer than the one it was written against.
+---
 
-### `contractmeta-missing` — 104 findings, and a problem
+## `contractmeta-missing` — 149 findings and a hit rate
 
-This rule was added by [PR #27][pr27] after the v0.1.0 corpus run, so this is the
-first time it has met third-party code. The result:
+| | |
+| --- | --- |
+| True positive, factually | 149 |
+| False positive | 0 |
+| Precision | 100% (n=149) |
+| Contract declarations without authored metadata | 149 of 153 |
 
-| | soroban-examples | stellar-contracts | scout-soroban-examples | Total |
-| --- | --- | --- | --- | --- |
-| Files declaring `#[contract]` | 42 | 53 | 13 | 108 |
-| Findings | 41 | 50 | 13 | 104 |
-| **Hit rate** | **97.6%** | **94.3%** | **100%** | **96.3%** |
+161 files match `#[contract]` as text. Eight of those matches are inside doc
+comments rather than source — the `stellar-axelar-std-derive` macro
+documentation, `stellar-axelar-std/error.rs`, three `stellar-contracts`
+packages, and `private-payments/pool-core/src/lib.rs`, whose module comment
+says "Nothing here may declare `#[contract]`". The rule walks the syntax tree
+rather than the text, so it does not report any of them, which is worth stating
+because it is the kind of thing a grep-based check would get wrong.
 
-Exactly one file across all 341 uses `contractmeta!` —
-`soroban-examples/liquidity_pool/src/lib.rs`. Every other contract in all three
-ecosystem repositories would be annotated.
+That leaves 153 real contract declarations:
 
-Each finding is factually correct: the metadata really is absent. So this is not
-a false positive in the sense the four below are — the rule is not wrong about
-the code. The problem is the rate. Plumbline's own stated standard is that
-[a rule earns its noise or it doesn't ship](../README.md#about), because a check
-that fires on idiomatic contracts teaches people to ignore the whole tool, and
-96% of idiomatic contracts is not a rule finding defects — it is a rule
-disagreeing with the ecosystem's convention.
+- **Four author `contractmeta!`** — `soroban-examples/liquidity_pool`,
+  `soroswap-core`'s pair contract, and both Litemint contracts.
+- **The other 149 are reported.** Every finding is factually correct: the
+  metadata really is absent.
+
+So this is not a false positive in the sense the twenty-one arithmetic findings
+are — the rule is not wrong about the code. The problem is that 149 of 153 is
+not a defect rate, it is a rule disagreeing with the ecosystem's convention. One
+of the three controls, Litemint, is the only repository that authors metadata
+everywhere, which is exactly why it is in the corpus.
 
 Two things limit the damage today: the severity is `note`, the lowest, so it
 does not fail a build at the default `--fail-on error`; and it can be switched
@@ -389,12 +620,179 @@ thing that caught the rate was pointing it at real contracts.
 
 ---
 
+## Limitations
+
+**The weakest rule is `unchecked-arithmetic`.** 64% precision across 59
+findings, with 21 false positives, all from the same syntactic limit: a `u32`
+counter and an `i128` balance are indistinguishable when the type is a struct
+field the rule cannot resolve. It was 98% on the previous, narrower corpus.
+Adding production code did not make the rule worse; it revealed what the rule
+was already doing. Until the inference improves, the honest description is "it
+reports arithmetic it cannot type", and that description belongs in the rule's
+documentation and in any release notes.
+
+**The weakest signal is `contractmeta-missing`.** 100% precision, 149 of 161
+contract-declaring files reported — 93%. It is factually right and practically
+noise. Issue #31 is the decision.
+
+**The thinnest evidence is `missing-reinit-guard`'s.** Four findings in 905
+files. Its 100% is arithmetic over a sample too small to carry an inference, and
+it is the rule with the most eventful history here: shipped, reverted for
+reporting ordinary setters, re-added, then found to be reporting two contracts
+that were correctly guarded through a helper. Four clean findings after that is
+reassuring and is not a precision measurement.
+
+**A rule can be precise and still be unhelpful, and this document measures the
+first, not the second.** The two are not the same and the table should not be
+read as a quality ranking.
+
+**The corpus excludes test scaffolding, and that exclusion is too narrow.**
+`blend-contracts-v2/mocks/` produced two `missing-auth` false positives. The
+engine skips `tests/`, `test/`, `test.rs` and `tests.rs`, not arbitrary `mocks/`
+directories. Widening it is a decision about other people's layouts, not an
+obvious fix.
+
+**Helper-following is one frame deep and only within a file.**
+`missing-auth` follows same-file calls up to four frames but its one-shot
+initializer exemption does not follow a helper at all (four false positives);
+`missing-reinit-guard` follows one frame. A guard or an authorization check whose
+storage read sits two or more hops away, or in another module, is not seen. Both
+rules have been wrong in exactly this way before, and both times the corpus is
+what found it.
+
+**The analysis is syntactic and single-file.** Plumbline sees names and shapes,
+not resolved types, and reads one file at a time. `alloc/sum`, the twenty `u32`
+counters and the constant expression above are false positives purely because of
+that. A rule cannot follow a helper into another module, and `missing-auth`
+cannot see authorization performed by a mechanism it does not have a name for —
+the Merkle-proof case is the example in this corpus.
+
+**`missing-ttl-extension`'s findings are claims about rent, not defects.**
+Whether a contract should extend its own TTL or leave it to a keeper is outside
+what the rule can see. The factual claim — no in-crate persistent extension —
+holds for all fourteen true positives. The fifteenth is the cross-module false
+positive above, and it is the clearest evidence in this document that
+single-file analysis has a price: the write and its extension were adjacent
+lines.
+
+**`panic-in-contract` is a style rule with 90 findings and no helper
+following.** A clean run says nothing about panics inside helpers, and the
+finding count is a floor.
+
+**The corpus is still reference-heavy.** 341 of 905 files are teaching or
+reference material, and one production repository (Blend) supplies most of the
+real token arithmetic. A rule that is quiet here is not proven quiet on a large
+confidential-token or RWA codebase; the OZ packages contain some, but the corpus
+does not isolate them.
+
+**One reviewer classified all 343 findings.** The verdicts are checked into the
+repository precisely so they can be argued with. There is no second opinion in
+this repository.
+
+**Zero files failed to parse, which is a measurement, not a guarantee.** The
+engine records every file it skips, the baseline now carries the count, and CI
+fails if it changes. On this corpus it was zero.
+
+---
+
+## What remains uncertain
+
+**The v0.1.0 numbers are quoted, not re-measured.** No commit was pinned when
+that run happened, so the 174-findings figure and the four per-class counts
+(44 / 6 / 2 / 5) cannot be independently reproduced. They are cited from
+[`b904e11`][b904e11] as a record of what was observed, and this document does not
+re-assert them as current fact. The figures that *were* re-checked — per-repository
+totals and the 13 `missing-auth` errors — reproduce.
+
+**One third of the original corpus is gone.** The four private working
+workspaces (66 files, 0 errors, 7 warnings) are unnamed in git history. Nobody
+can reproduce that row. Whatever those contracts exercised that the public
+repositories do not is no longer covered.
+
+**Is 905 files enough?** It is nearly three times the previous corpus and
+includes six production codebases. It is still twelve repositories, not a
+sample of the ecosystem. The three controls are the strongest part; the
+production group is the part most likely to be unrepresentative in ways this
+document cannot see.
+
+**Known blind spots per rule** are in the
+[v0.1.0 release notes](https://github.com/use-plumbline/plumbline/releases/tag/v0.1.0)
+for the three rules that tag contains. The three rules added on `main` have no
+release notes yet — see the tag-versus-`main` note in the [README](../README.md).
+
+---
+
+## Reproducing this
+
+```sh
+git clone https://github.com/use-plumbline/plumbline
+cd plumbline
+make corpus
+```
+
+`make corpus` fetches each repository in [`corpus/repos.txt`](../corpus/repos.txt)
+at its pinned commit and prints the per-rule table above. It needs network access
+on first run; afterwards the checkouts are reused. Cold run: about 40 seconds for
+ten repositories.
+
+Full findings are written to `corpus/checkouts/.<repo>.findings`. To read them
+the way this document did:
+
+```sh
+# every error, with the function and the line it writes on
+grep 'error:' corpus/checkouts/.*.findings
+
+# one rule at a time
+grep '\[unchecked-arithmetic\]' corpus/checkouts/.scout-soroban-examples.findings
+
+# confirm no finding comes from a path that should have been skipped
+grep -E '/(tests?)/|/tests?\.rs:' corpus/checkouts/.*.findings   # expect no output
+
+# the per-finding verdicts behind the precision table
+awk -F'\t' '$5 != "tp"' corpus/classification.tsv
+
+# one rule's blank rows: verdict, file and line, for checking against source
+awk -F'\t' '$2 == "missing-auth" {print $5, $3 ":" $4, $6}' corpus/classification.tsv
+```
+
+### CI holds these numbers to account
+
+The corpus is pinned by commit, so the counts are deterministic: they only move
+when Plumbline moves. [`corpus/baseline.txt`](../corpus/baseline.txt) records
+them — files, unparsed files and per-rule counts — and CI runs
+`make corpus-check`, which fails on any difference.
+
+That means a change altering what Plumbline says about 905 files of real
+contracts cannot land without someone noticing. Had it existed in August,
+`contractmeta-missing`'s first corpus run would have arrived as a red check on
+[PR #27][pr27] rather than as a discovery three weeks later.
+
+Updating the baseline is a normal part of a change that intends to move it:
+
+```sh
+make corpus && cp corpus/checkouts/.summary corpus/baseline.txt
+```
+
+The pull request should then say which rule moved and why, and this document's
+tables updated in the same change.
+
+**An `unparsed` row moving is never normal.** It means the parser or the engine
+stopped reading a file it used to read. That is a regression regardless of what
+the finding counts did, and it should be fixed rather than baselined.
+
+To advance a pin, change the commit in `corpus/repos.txt`, re-run, read every new
+finding, and update both the baseline and the numbers here. They must move
+together: this document is only worth something if it matches what the tool
+actually prints.
+
+---
+
 ## The four false positives v0.1.0 found and fixed
 
-These are the most valuable paragraphs in this document. They are what it looks
-like when the tool meets real code and loses the argument. Reproduced from
-[`b904e11`][b904e11]; each is now pinned by a fixture, so `make test` fails if it
-comes back.
+These are the most valuable paragraphs in the history of this document. They are
+what it looks like when the tool meets real code and loses the argument.
+Reproduced from [`b904e11`][b904e11]; each is now pinned by a fixture, so
+`make test` fails if it comes back.
 
 ### 1. Test scaffolding — 44 findings
 
@@ -455,7 +853,10 @@ negated guard and must still be reported.
 This exemption is deliberately over-broad and is a known false *negative*: it
 matches the guard anywhere in the body, so a function that guards a one-shot key
 and separately needs authorization is not reported. Recorded in the v0.1.0
-release notes rather than discovered later.
+release notes rather than discovered later. **This run found the opposite defect
+in the same function**: four initializers are guarded in shapes the exemption
+does not match, so they are reported. See
+[the six false positives](#the-six-false-positives).
 
 ### 4. Ledger arithmetic read as token arithmetic — 5 findings
 
@@ -474,102 +875,10 @@ about money.
 (`sequence() / config.epoch_length`, where the *other* operand is unresolvable),
 and `next_index` (`entries.len() + 1`).
 
----
-
-## What remains uncertain
-
-**The v0.1.0 numbers are quoted, not re-measured.** No commit was pinned when
-that run happened, so the 174-findings figure and the four per-class counts
-(44 / 6 / 2 / 5) cannot be independently reproduced. They are cited from
-[`b904e11`][b904e11] as a record of what was observed, and this document does not
-re-assert them as current fact. The two figures that *were* re-checked —
-per-repository totals and the 13 `missing-auth` errors — reproduce.
-
-**One third of the original corpus is gone.** The four private working
-workspaces (66 files, 0 errors, 7 warnings) are unnamed in git history. Nobody
-can reproduce that row. Whatever those contracts exercised that the two public
-repositories do not is no longer covered.
-
-**The corpus is still narrow.** 341 files, 108 contracts, three repositories.
-`scout-soroban-examples` added real-world patterns (payment channels, governance,
-vesting, multisig, AMM) but the corpus remains reference-heavy. A rule that is
-quiet here is not proven quiet on a large DeFi codebase — it is proven quiet on
-the friendliest samples available. Expanding the corpus further is
-[issue #32](https://github.com/use-plumbline/plumbline/issues/32).
-
-**`panic-in-contract`'s 85 findings were not individually classified.** Only the
-sample and the path-exclusion check were done, so no accuracy claim is made for
-that rule beyond "it reported what it says it reports."
-
-**Helper-following is one frame deep.** `missing-auth` follows same-file calls
-up to four frames; `missing-reinit-guard` follows one. A guard or an
-authorization check whose storage read sits two or more hops away, or in
-another module, is not seen. Both rules have been wrong in exactly this way
-before, and both times the corpus is what found it.
-
-**The analysis is syntactic and single-file.** Plumbline sees names and shapes,
-not resolved types, and reads one file at a time. `alloc/sum` above is a false
-positive purely because of that. A rule cannot follow a helper into another
-module, and `missing-auth` cannot see authorization performed by a mechanism it
-does not have a name for — the Merkle-proof case is the example in this corpus.
-
-**Known blind spots per rule** are in the
-[v0.1.0 release notes](https://github.com/use-plumbline/plumbline/releases/tag/v0.1.0),
-in both directions — where a rule is known to fire wrongly, and where it is known
-to stay quiet when it should not.
-
----
-
-## Reproducing this
-
-```sh
-git clone https://github.com/use-plumbline/plumbline
-cd plumbline
-make corpus
-```
-
-`make corpus` fetches each repository in [`corpus/repos.txt`](../corpus/repos.txt)
-at its pinned commit and prints the per-rule table above. It needs network access
-on first run; afterwards the checkouts are reused. Cold run: about 15 seconds.
-
-Full findings are written to `corpus/checkouts/.<repo>.findings`. To read them
-the way this document did:
-
-```sh
-# every error, with the function and the line it writes on
-grep 'error:' corpus/checkouts/.*.findings
-
-# one rule at a time
-grep '\[unchecked-arithmetic\]' corpus/checkouts/.soroban-examples.findings
-
-# confirm no finding comes from a path that should have been skipped
-grep -E '/(tests?)/|/tests?\.rs:' corpus/checkouts/.*.findings   # expect no output
-```
-
-### CI holds these numbers to account
-
-The corpus is pinned by commit, so the counts are deterministic: they only move
-when Plumbline moves. [`corpus/baseline.txt`](../corpus/baseline.txt) records
-them, and CI runs `make corpus-check`, which fails on any difference.
-
-That means a change altering what Plumbline says about 300-odd files of real
-contracts cannot land without someone noticing. Had it existed in August,
-`contractmeta-missing`'s 104 findings would have arrived as a red check on
-[PR #27][pr27] rather than as a discovery three weeks later.
-
-Updating the baseline is a normal part of a change that intends to move it:
-
-```sh
-make corpus && cp corpus/checkouts/.summary corpus/baseline.txt
-```
-
-The pull request should then say which rule moved and why, and this document's
-tables updated in the same change.
-
-To advance a pin, change the commit in `corpus/repos.txt`, re-run, read every new
-finding, and update both the baseline and the numbers here. They must move
-together: this document is only worth something if it matches what the tool
-actually prints.
+This run shows the same class of false positive in a shape that fix does not
+cover: a `u32` **struct field**, rather than a `u32` **method return**. The
+lesson is not that the fix was wrong, but that "known narrow type" keeps having
+more shapes than the current list.
 
 [b904e11]: https://github.com/use-plumbline/plumbline/commit/b904e112057d0bd7cffa4323a9c93cd7d6c0ea10
 [pr27]: https://github.com/use-plumbline/plumbline/pull/27

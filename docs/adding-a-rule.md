@@ -369,8 +369,8 @@ them before a user does.
 
 There is no fixed threshold, but there is a worked example. `contractmeta-missing`
 arrived reporting **91 findings across 95 contract-declaring files — 96%** of
-the corpus as it then was. On today's larger corpus it reports **149 across 161
-— 93%**. Each finding was and is factually correct; the metadata really is
+the corpus as it then was. On today's larger corpus it reports **149 across 153
+contract declarations — 97%**. Each finding was and is factually correct; the metadata really is
 absent. It was still wrong to ship that way, because a rule firing on nine in
 ten idiomatic contracts is not finding defects, it is disagreeing with the
 ecosystem, and it teaches people to ignore everything else Plumbline says. The
