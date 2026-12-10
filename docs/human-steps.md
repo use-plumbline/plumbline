@@ -8,9 +8,18 @@ Checked against the repository on 2026-12-10.
 
 ---
 
-## 1. Name a branch, or say that `main` is fine
+## 1. Name a branch, or say that `main` is fine — **settled 2026-12-10**
 
-**Blocking. Six commits are sitting unpushed.**
+The maintainer chose `main`. Session 5 pushed `51c7794..d01d40a`, seven
+commits, and CI passed on all four jobs
+([run 48543713961](https://github.com/use-plumbline/plumbline/actions/runs/48543713961)).
+
+**The question is still open for future sittings**, because the standard still
+asks for a named branch. If the answer stays `main`, that is worth writing into
+`CONTRIBUTING.md` rather than re-asking every sitting. The original entry
+follows, for the record.
+
+---
 
 The working standard for this repository now says to work on a feature branch
 the maintainer names and never to push `main`, `master`, the default branch or
