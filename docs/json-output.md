@@ -77,6 +77,36 @@ It is incremented when an existing field changes meaning or disappears.
 **Adding a field does not increment it**, so ignore fields you do not
 recognise.
 
+The document is pinned by a golden file,
+[`internal/report/testdata/schema-v1.json`](../internal/report/testdata/schema-v1.json),
+so a field that is renamed, retyped, added or dropped shows up in the diff of
+a pull request rather than in your parser. Repeated encodings of the same run
+are byte-identical; a test asserts that over 50 encodings, because a report
+assembled through a Go map would pass every field-by-field test and still emit
+a different byte sequence every run.
+
+### `<`, `>` and `&` arrive escaped
+
+`message` is encoded by Go's `encoding/json` with HTML escaping left on, so
+
+```
+require_auth_for_args(Vec<Val>) & "quotes"
+```
+
+appears in the raw bytes as
+
+```json
+"message": "require_auth_for_args(Vec\u003cVal\u003e) \u0026 \"quotes\""
+```
+
+This is valid JSON and **lossless** — any conformant parser decodes it back to
+the original string, and a test asserts exactly that round trip. It only looks
+wrong if you read the bytes by eye in a CI log.
+
+It is left as it is on purpose: turning escaping off would change a documented
+output format for an aesthetic gain. If that ever seems worth doing, the golden
+file and this section move with it.
+
 ## From the action
 
 ```yaml

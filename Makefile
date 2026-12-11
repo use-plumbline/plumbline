@@ -6,7 +6,7 @@ LDFLAGS := -X main.version=$(VERSION)
 # Paths passed to `make run`, e.g. make run ARGS="--format github testdata"
 ARGS ?= testdata/sample-contract
 
-.PHONY: help build test lint template-check cover run corpus corpus-check corpus-classify clean
+.PHONY: help build test lint template-check fuzz vulncheck cover run corpus corpus-check corpus-classify clean
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -41,6 +41,23 @@ template-check: ## Compile and vet the rule template, which ./... silently skips
 	go build -o /dev/null ./rules/_template
 	go vet ./rules/_template
 	@echo "template-check: rules/_template compiles"
+
+# FUZZTIME is overridable: `make fuzz FUZZTIME=5m`. The seed corpus already
+# runs as part of `make test`, because `go test` executes a fuzz target's
+# seeds; this target is the part that explores new inputs. A crasher is written
+# to internal/syntax/testdata/fuzz/ and makes the failure reproducible with a
+# plain `go test` afterwards, so commit it with the fix.
+FUZZTIME ?= 60s
+
+fuzz: ## Fuzz the parser facade (override with FUZZTIME=5m)
+	go test ./internal/syntax/ -run FuzzParse -fuzz FuzzParse -fuzztime $(FUZZTIME)
+
+# Pinned to the same version the Deep checks workflow uses, so a local answer
+# and a CI answer cannot differ by scanner version. Note what a green result
+# means: nothing Plumbline CALLS is affected. It is not a statement about the
+# standard library the binary is built against.
+vulncheck: ## Scan for known vulnerabilities in code Plumbline calls
+	go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
 cover: ## Report test coverage per function
 	go test -coverprofile=coverage.out ./...

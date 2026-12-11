@@ -143,6 +143,12 @@ instead — a test asserts the parser stays confined there.
   file.
 - `make lint && make test` must pass before you open a PR. CI runs the same
   things, plus `make corpus-check`.
+- **You are not expected to run `make fuzz` or `make vulncheck`.** They run on
+  a schedule in [`deep-checks.yml`](.github/workflows/deep-checks.yml) rather
+  than on pull requests, because both can go red because the advisory database
+  or the fuzzer's luck changed rather than because your branch did. Handing a
+  contributor a red check for that is the thing the pinned `golangci-lint`
+  version exists to avoid.
 - **If your change moves the corpus numbers, say so.** The corpus is pinned by
   commit, so [`corpus/baseline.txt`](corpus/baseline.txt) only changes when
   Plumbline changes. Update it with

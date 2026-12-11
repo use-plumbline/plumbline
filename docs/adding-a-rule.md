@@ -21,7 +21,16 @@ make lint          # gofmt, go vet, golangci-lint
 make run           # lint the sample contract in testdata/
 make corpus        # lint 905 files of real third-party contracts
 make corpus-check  # ...and fail if the counts left corpus/baseline.txt
+make fuzz          # fuzz the parser facade (FUZZTIME=5m to go longer)
+make vulncheck     # known vulnerabilities in code Plumbline calls
 ```
+
+`make fuzz` and `make vulncheck` are not part of the pull request checklist.
+Both can go red because the world changed rather than because your branch did,
+so they run on a schedule in
+[`deep-checks.yml`](../.github/workflows/deep-checks.yml) instead of on pull
+requests. The fuzz target's **seed corpus** does run on every pull request,
+because `go test` executes a fuzz target's seeds.
 
 You need Go 1.23+ and a C compiler (the Rust grammar is linked through cgo).
 **No Rust toolchain is required** to build or test Plumbline — it reads Rust, it

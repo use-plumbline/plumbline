@@ -149,6 +149,10 @@ You are set up if all of these are true:
 
 ## What is deliberately not in this page
 
+**`make fuzz` and `make vulncheck`.** Neither is needed to contribute, and
+neither is on the pull request checklist. They run weekly in
+[`deep-checks.yml`](../.github/workflows/deep-checks.yml).
+
 **`make corpus`.** It fetches twelve third-party repositories pinned by commit
 and lints 905 files. It needs network and about 240 MB on disk, and it is the
 check that matters most for a *rule* — but it is not needed to get set up, and

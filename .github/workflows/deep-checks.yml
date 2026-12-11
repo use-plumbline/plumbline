@@ -1,0 +1,143 @@
+name: Deep checks
+
+# Checks that are worth running regularly but not on every pull request.
+#
+# Deliberately NOT triggered by `pull_request`. Both jobs below can turn red
+# because the world changed rather than because the branch did: govulncheck
+# reads an advisory database that updates daily, and a fuzz run explores new
+# inputs every time. On a pull request that means a contributor is handed a red
+# check for something they did not do — which is the same failure the pinned
+# golangci-lint version in ci.yml exists to avoid, and it is worse here because
+# there is no version to pin.
+#
+# It also keeps the auto-merge gate honest. Gate 4 holds a pull request when
+# any check on its head commit is failing, so a nondeterministic check running
+# on pull requests would hold good work at random.
+
+on:
+  schedule:
+    # Mondays, 05:17 UTC. Off the hour because every scheduled workflow on
+    # GitHub fires on the hour and the queue shows it.
+    - cron: '17 5 * * 1'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------
+  # Known vulnerabilities.
+  #
+  # Plumbline runs inside other people's CI, on their unreleased contract
+  # source, so "what is known to be wrong with what we ship" is worth asking
+  # on a schedule rather than at release time.
+  #
+  # Read the result carefully. govulncheck exits 0 when nothing the code CALLS
+  # is affected, which is not the same as "nothing we ship is affected". As of
+  # 2026-12-11 this repository is green on that measure while reporting 65
+  # advisories in the standard library it builds against — see the note at the
+  # bottom of this file.
+  # ---------------------------------------------------------------
+  vulns:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      # Pinned, like golangci-lint, so the scanner and its behaviour do not
+      # change underneath the result. v1.10.0 rather than the newest release,
+      # which at time of writing was a day old.
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+
+      - name: Scan called code
+        run: govulncheck ./...
+
+      # Not gating: this is the number that does not block but does want
+      # looking at, and it is printed so the log carries it.
+      - name: Report everything, including what is not called
+        if: always()
+        run: |
+          govulncheck -show verbose ./... > report.txt 2>&1 || true
+          echo "Advisories mentioned anywhere in the report, by module:"
+          grep -oE 'Found in: [^ ]+@[^ ]+' report.txt \
+            | sed 's/Found in: //; s/@.*//' | sort | uniq -c | sort -rn
+          echo
+          echo "Distinct advisory IDs: $(grep -oE 'GO-[0-9]{4}-[0-9]+' report.txt | sort -u | wc -l)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: govulncheck-report
+          path: report.txt
+          retention-days: 30
+
+  # ---------------------------------------------------------------
+  # Fuzz the parser facade.
+  #
+  # internal/syntax is the one package whose input is genuinely hostile: it is
+  # somebody else's contract source, possibly half-written, and a panic there
+  # ends the whole run rather than producing one wrong finding.
+  #
+  # The seed corpus runs on every pull request as an ordinary test, because
+  # `go test` executes a fuzz target's seeds. This job is the part that needs
+  # time and must not block anybody.
+  # ---------------------------------------------------------------
+  fuzz:
+    name: Fuzz the parser facade
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      # Cache the generated corpus between runs so each run starts from what
+      # previous ones found interesting rather than from the seeds.
+      - name: Restore the fuzz corpus
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/go-build/fuzz
+          key: fuzz-syntax-${{ github.run_id }}
+          restore-keys: |
+            fuzz-syntax-
+
+      - name: go test -fuzz
+        run: go test ./internal/syntax/ -run FuzzParse -fuzz FuzzParse -fuzztime 10m
+
+      # A crasher is written to testdata/fuzz/FuzzParse/ as a file that makes
+      # the failure reproducible with a plain `go test`. It is the whole value
+      # of the run, so it must not be left behind on the runner.
+      - name: Keep any crasher found
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashers
+          path: internal/syntax/testdata/fuzz/
+          if-no-files-found: ignore
+          retention-days: 90
+
+# ---------------------------------------------------------------
+# A note on the 65 standard-library advisories, 2026-12-11
+#
+# go.mod declares `go 1.23` and carries no `toolchain` line, so setup-go
+# resolves the newest 1.23 patch — 1.23.12. Go 1.23 is two major releases
+# behind and no longer receives fixes, so those advisories will not be fixed
+# in that branch, whatever the patch level.
+#
+# govulncheck is nonetheless green, because none of them are reachable from
+# Plumbline's code. That is a real answer to a narrower question than the one
+# worth asking about a released binary. Raising the `go` directive also raises
+# the Go version every contributor needs, which is a maintainer's trade and is
+# written up in docs/human-steps.md.
+# ---------------------------------------------------------------

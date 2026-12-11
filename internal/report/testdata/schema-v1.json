@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "findings": [
+    {
+      "rule": "panic-in-contract",
+      "severity": "warning",
+      "file": "src/b.rs",
+      "line": 9,
+      "column": 3,
+      "message": "calls panic!, \"opaque\" \u003chost\u003e error \u0026 co"
+    },
+    {
+      "rule": "missing-auth",
+      "severity": "error",
+      "file": "src/a.rs",
+      "line": 12,
+      "column": 5,
+      "message": "set_admin writes storage"
+    },
+    {
+      "rule": "unchecked-arithmetic",
+      "severity": "warning",
+      "file": "src/a.rs",
+      "line": 12,
+      "column": 40,
+      "message": "\"balance - amount\" is unchecked"
+    },
+    {
+      "rule": "contractmeta-missing",
+      "severity": "note",
+      "file": "src/a.rs",
+      "line": 1,
+      "column": 1,
+      "message": "no authored contractmeta! entry"
+    }
+  ],
+  "skipped": [
+    {
+      "file": "src/broken.rs",
+      "reason": "the file did not parse"
+    }
+  ],
+  "summary": {
+    "filesLinted": 3,
+    "findings": 4,
+    "errors": 1,
+    "warnings": 2,
+    "notes": 1
+  }
+}

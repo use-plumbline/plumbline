@@ -141,6 +141,43 @@ reading in light of the current evidence:
   repositories and 905 files, with three controls. Worth re-scoping or closing
   rather than leaving as written.
 
+## 7. Decide whether to raise the `go` directive
+
+`go.mod` declares `go 1.23` and carries no `toolchain` line, so CI's
+`go-version-file: go.mod` resolves the newest 1.23 patch, 1.23.12.
+
+`govulncheck` is green — nothing Plumbline *calls* is affected — but the same
+scan reports **65 advisories in the standard library it builds against**, and
+every one of them is stdlib rather than one of Plumbline's four dependencies:
+
+```
+make vulncheck                      # green: 0 called
+go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose ./... \
+  | grep -oE 'Found in: [^ ]+@[^ ]+' | sed 's/Found in: //; s/@.*//' \
+  | sort | uniq -c | sort -rn
+#   61 stdlib
+#    3 os
+#    1 internal/syscall/unix
+```
+
+Go 1.23 is two major releases behind and no longer gets fixes, so patching
+further within 1.23 will not clear them.
+
+The trade is yours because it is a contributor-facing decision: raising the
+directive raises the Go version every contributor must install, and
+[first-15-minutes.md](first-15-minutes.md) already documents that Ubuntu 24.04
+ships 1.22.2 and that the resulting error looks like a network fault.
+
+```sh
+# in go.mod, then: go mod tidy && make test && make lint
+go 1.25
+```
+
+My reading: raise it. Nothing in the codebase needs 1.23 specifically, the
+released binary is the artifact other people run in their CI, and "none of the
+65 are reachable from our code" is a narrower claim than it sounds — it is true
+of today's call graph, not of the next rule somebody adds.
+
 ## 6. Enable "Allow update branch"
 
 Required status checks were set on 2026-12-11 with **`strict: true`** —
