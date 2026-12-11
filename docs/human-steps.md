@@ -4,7 +4,7 @@ Things that cannot be done from a working directory: anything touching GitHub
 settings, issues, releases, or a push to a protected or default branch. Each
 entry says what to run or click, and what it is for.
 
-Checked against the repository on 2026-12-10.
+Checked against the repository on 2026-12-10; entry 3 acted on 2026-12-11.
 
 ---
 
@@ -76,48 +76,51 @@ Three options, in the order I would take them:
 
 I have not cut anything: releases are yours.
 
-## 3. Set required status checks on `main`
+## 3. Set required status checks on `main` — **done 2026-12-11**
 
-As of 2026-12-10 `main` has **no branch protection and no rulesets**:
-
-```sh
-gh api repos/use-plumbline/plumbline/branches/main/protection   # 404, "Branch not protected"
-gh api repos/use-plumbline/plumbline/rulesets                   # []
-```
-
-CI and the auto-merge gate are therefore both advisory. This has cost real
-breakage three times: pull requests #27, #28 and #29 all merged onto a red
-`main`, and after #29 `main` did not compile at all. In #29's case the gate
-correctly held the pull request — "no checklist", "no check runs reported yet" —
-and it was merged by hand anyway, because nothing stopped that.
-
-The four check names to require, exactly as they appear:
-
-| Check |
-| --- |
-| `Go` |
-| `Corpus` |
-| `Sample contract` |
-| `GitHub Action` |
+`main` is now a protected branch. Four CI jobs are required and the branch is
+up-to-date-before-merge:
 
 ```sh
-gh api -X PUT repos/use-plumbline/plumbline/branches/main/protection \
-  -H 'Accept: application/vnd.github+json' \
-  -f 'required_status_checks[strict]=true' \
-  -f 'required_status_checks[contexts][]=Go' \
-  -f 'required_status_checks[contexts][]=Corpus' \
-  -f 'required_status_checks[contexts][]=Sample contract' \
-  -f 'required_status_checks[contexts][]=GitHub Action' \
-  -F 'enforce_admins=false' \
-  -F 'required_pull_request_reviews=null' \
-  -F 'restrictions=null'
+gh api repos/use-plumbline/plumbline/branches/main/protection
+# strict:         true
+# contexts:       Go, Corpus, Sample contract, GitHub Action
+# checks pinned:  app_id 15368 (GitHub Actions)
+# enforce_admins: false
+# force pushes:   false
+# deletions:      false
 ```
 
-`enforce_admins=false` leaves your own pushes and merges unblocked. Note what
-that means given the history: all three bad merges were admin merges, so only
-`enforce_admins=true` would have prevented them. That is a trade about your own
-workflow and it is yours to make.
+Each required context is pinned to the GitHub Actions app, so a status posted
+by any other app or a personal token cannot satisfy it.
 
+`check the merge gates` is deliberately **not** required. It is the auto-merge
+gate's own job, and it runs on `pull_request_target` and `workflow_run` rather
+than on each commit, so requiring it would both make the gate a precondition
+for the merge it controls and leave the context absent on direct pushes.
+
+### What is still yours
+
+`enforce_admins=false` leaves your own pushes and merges unblocked, which is
+what keeps the "work on `main`" answer from entry 1 workable. Given the
+history, that is also the part that does not bite: pull requests #27, #28 and
+#29 all merged onto a red `main`, and all three were admin merges, so only
+`enforce_admins=true` would have stopped them. The protection added today
+stops a *non-admin* contributor from merging a red pull request. It does not
+stop you.
+
+Flipping it is one call, and it would then also block your direct pushes to
+`main`:
+
+```sh
+gh api -X POST repos/use-plumbline/plumbline/branches/main/protection/enforce_admins
+# and to undo:
+gh api -X DELETE repos/use-plumbline/plumbline/branches/main/protection/enforce_admins
+```
+
+I have not tested the admin-bypass path with a real push; the flag is set and
+read back, and the bypass is the API's documented behaviour, but no push has
+been made against the live rule yet.
 ## 4. Issues
 
 27 are open. I do not open, label or close issues.
