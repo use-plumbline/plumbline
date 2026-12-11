@@ -118,9 +118,15 @@ gh api -X POST repos/use-plumbline/plumbline/branches/main/protection/enforce_ad
 gh api -X DELETE repos/use-plumbline/plumbline/branches/main/protection/enforce_admins
 ```
 
-I have not tested the admin-bypass path with a real push; the flag is set and
-read back, and the bypass is the API's documented behaviour, but no push has
-been made against the live rule yet.
+The admin bypass is confirmed against the live rule. Pushing `bb294b5` to
+`main` after the protection was in place printed
+
+```
+remote: - 4 of 4 required status checks are expected.
+```
+
+and completed anyway. The rule is being evaluated; `enforce_admins=false` is
+what lets the push past it.
 ## 4. Issues
 
 27 are open. I do not open, label or close issues.
