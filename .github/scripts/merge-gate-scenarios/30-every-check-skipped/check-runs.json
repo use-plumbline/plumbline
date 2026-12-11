@@ -1,0 +1,1 @@
+{"check_runs": [{"name": "Go", "status": "completed", "conclusion": "skipped"}, {"name": "GitHub Action", "status": "completed", "conclusion": "skipped"}, {"name": "Sample contract", "status": "completed", "conclusion": "skipped"}, {"name": "Corpus", "status": "completed", "conclusion": "skipped"}]}

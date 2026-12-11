@@ -90,14 +90,17 @@ branch's** copy, so a pull request cannot shorten the list that judges it.
 `.github/scripts/owned-paths.test.sh` asserts that this page's table and the
 pull request template's checkbox name exactly the same set, and CI runs it.
 
-The gate's behaviour is pinned by scenarios in
+The gate's behaviour is pinned by 35 scenarios in
 [`.github/scripts/merge-gate-scenarios/`](../.github/scripts/merge-gate-scenarios/),
-run offline against stubbed API responses. Five of them exist because a probe
-found real holes: before this was written, a pull request editing
+run offline against stubbed API responses. Fourteen of them exist because a
+probe found a real hole: before this was written, a pull request editing
 `.github/scripts/merge-gate.sh` — the gate's own decision logic — **merged
 automatically**, as did one editing `corpus/baseline.txt`. `.github/workflows/`
 was protected but the script the workflow calls was not, which is protection in
 name only.
+
+Those were two of six holes. The other four, and the residual risks that were
+accepted rather than fixed, are in [merge-gate-review.md](merge-gate-review.md).
 
 ## Working on a maintainer-owned path
 

@@ -1,0 +1,1 @@
+[{"state":"CHANGES_REQUESTED","user":{"login":"alice"},"body":"","commit_id":"abc123"},{"state":"APPROVED","user":{"login":"bob"},"body":"","commit_id":"abc123"}]

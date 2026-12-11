@@ -1,0 +1,2 @@
+[{"state": "COMMENTED", "user": {"login": "coderabbitai[bot]"}, "body": "**Actionable comments posted: 2**", "commit_id": "abc123"},
+ {"state": "COMMENTED", "user": {"login": "not-coderabbitai"}, "body": "**Actionable comments posted: 0**", "commit_id": "abc123"}]

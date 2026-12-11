@@ -1,0 +1,11 @@
+{
+ "state": "open",
+ "draft": false,
+ "head": {
+  "sha": "abc123"
+ },
+ "body": "## What this changes\nDocuments the checklist in CONTRIBUTING.\n\n## Checklist\n- [x] **No maintainer-owned path touched.**\n- [x] **No new dependency.**\n- [x] **A new rule ships with both fixtures**\n- [x] **SDK claims are verified, not recalled.**\n- [x] **`make lint && make test` pass locally.**\n- [x] **The corpus baseline is honest.**\n\nThe doc change adds this example:\n\n```markdown\n- [ ] **No maintainer-owned path touched.**\n- [ ] **No new dependency.**\n```\n",
+ "user": {
+  "login": "contributor"
+ }
+}

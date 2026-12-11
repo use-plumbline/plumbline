@@ -117,7 +117,13 @@ other check green, no outstanding request for changes, and — where a review
 exists — a clean CodeRabbit verdict.
 
 Anything else is **held, not rejected**. A hold prints the specific reasons in
-the workflow log, and a maintainer takes it from there. The path list above is
+the workflow log, and a maintainer takes it from there.
+
+The gate has been probed rather than only read, and six holes were found and
+closed — including, at one point, a pull request editing the gate's own
+decision logic merging automatically.
+[docs/merge-gate-review.md](docs/merge-gate-review.md) has the findings, the
+35 offline scenarios that pin them, and the risks still accepted. The path list above is
 the same one the gate matches on and the same one the template's first checkbox
 names; if one changes, all three change together.
 

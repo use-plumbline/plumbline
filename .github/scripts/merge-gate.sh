@@ -110,13 +110,42 @@ fi
 
 # ---------------------------------------------------------------
 # Gate 3 — the contributor checklist is actually ticked
+#
+# The count of boxes required comes from the pull request template
+# itself, read from the BASE branch's checkout. Counting only the
+# boxes present in the body is not enough: a body whose checklist was
+# deleted and replaced with a single "- [x] looks good to me" has zero
+# unticked boxes and used to pass. Probed, not theorised.
+#
+# The template is maintainer-owned, so a pull request cannot shrink the
+# number of boxes it has to tick.
+#
+# Fenced code blocks are stripped before counting. A documentation
+# change that quotes the checklist — plausible for this repository in
+# particular — otherwise contributes boxes that were never meant as
+# claims, and an unticked one in an example held the pull request.
 # ---------------------------------------------------------------
-total_boxes=$(grep -cE '^[[:space:]]*- \[[ xX]\]' <<<"$body" || true)
-unticked=$(grep -cE '^[[:space:]]*- \[ \]' <<<"$body" || true)
-if [ "${total_boxes:-0}" -eq 0 ]; then
-  reasons+=("the pull request body has no checklist; it was probably not written against the template")
-elif [ "${unticked:-0}" -gt 0 ]; then
+template="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/pull_request_template.md"
+if [ ! -r "$template" ]; then
+  echo "merge-gate: cannot read $template" >&2
+  exit 1
+fi
+required_boxes=$(grep -cE '^[[:space:]]*- \[[ xX]\]' "$template" || true)
+if [ "${required_boxes:-0}" -eq 0 ]; then
+  echo "merge-gate: $template has no checkboxes; refusing to treat that as nothing to tick" >&2
+  exit 1
+fi
+
+# Drop everything inside ``` fences, then count.
+body_prose=$(awk '/^[[:space:]]*```/ { fence = !fence; next } !fence' <<<"$body")
+ticked=$(grep -cE '^[[:space:]]*- \[[xX]\]' <<<"$body_prose" || true)
+unticked=$(grep -cE '^[[:space:]]*- \[ \]' <<<"$body_prose" || true)
+
+if [ "${unticked:-0}" -gt 0 ]; then
   reasons+=("$unticked checklist item(s) not ticked")
+fi
+if [ "${ticked:-0}" -lt "$required_boxes" ]; then
+  reasons+=("the checklist has $ticked ticked item(s) but the template has $required_boxes; it was not written against the template")
 fi
 
 # ---------------------------------------------------------------
@@ -140,11 +169,19 @@ if [ -z "$runs" ]; then
 else
   pending=$(awk -F'\t' '$2 != "completed"' <<<"$runs" || true)
   failed=$(awk -F'\t' '$2 == "completed" && $3 != "success" && $3 != "neutral" && $3 != "skipped"' <<<"$runs" || true)
+  succeeded=$(awk -F'\t' '$2 == "completed" && $3 == "success"' <<<"$runs" || true)
   if [ -n "$pending" ]; then
     reasons+=("$(wc -l <<<"$pending" | tr -d ' ') check(s) still running: $(cut -f1 <<<"$pending" | tr '\n' ' ')")
   fi
   if [ -n "$failed" ]; then
     reasons+=("failing check(s): $(cut -f1 <<<"$failed" | tr '\n' ' ')")
+  fi
+  # "skipped" and "neutral" are tolerated so a conditional job does not
+  # block a merge, but tolerating them one by one meant that EVERY check
+  # being skipped read as a clean run. Probed: four skipped CI jobs
+  # merged. At least one check has to have actually succeeded.
+  if [ -z "$succeeded" ] && [ -z "$pending" ] && [ -z "$failed" ]; then
+    reasons+=("no check actually succeeded for $head_sha; every check was skipped or neutral, which is not a verified run")
   fi
 fi
 
@@ -167,15 +204,32 @@ fi
 # applicable" and does not hold. But a review that exists and cannot
 # be parsed DOES hold: an unreadable verdict is not a clean one.
 # ---------------------------------------------------------------
+# The login is matched EXACTLY against the bot's known accounts, not by
+# substring. It used to be test("coderabbit"; "i"), and because the
+# newest matching comment wins, any account whose name merely CONTAINS
+# "coderabbit" could post after the real bot and overwrite its verdict.
+# Probed: a comment from "coderabbit-fan" saying 0 actionable comments
+# overrode the real bot's 3, and the pull request merged. Anyone can
+# register such a name.
+# The accounts are written into the jq program as literals rather than
+# passed in: gh api's --jq takes only a query, with no --arg plumbing,
+# which is the same reason gate 4 does its exclusion in awk.
+# shellcheck disable=SC2016  # $l is a jq variable, not a shell one; it
+# must not be expanded by the shell before jq sees the program.
 rabbit=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews" \
   --jq '[.[] | select(((.user | type) == "object")
-        and ((.user.login // "") | test("coderabbit"; "i")))]
+        and ((.user.login // "") as $l
+             | ["coderabbitai[bot]", "coderabbitai", "coderabbit-ai[bot]"]
+             | index($l) != null))]
         | last | .body // ""' 2>/dev/null || true)
 if [ -z "$rabbit" ]; then
+  # shellcheck disable=SC2016  # as above: a jq variable.
   rabbit=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
     --jq '[.[] | select(((.user | type) == "object")
-and ((.user.login // "") | test("coderabbit"; "i")))]
-| last | .body // ""' 2>/dev/null || true)
+          and ((.user.login // "") as $l
+               | ["coderabbitai[bot]", "coderabbitai", "coderabbit-ai[bot]"]
+               | index($l) != null))]
+          | last | .body // ""' 2>/dev/null || true)
 fi
 
 if [ -z "$rabbit" ]; then

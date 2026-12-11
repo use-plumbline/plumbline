@@ -153,6 +153,7 @@ The rules it does have carry known blind spots, listed in the
 - [Contributor FAQ](docs/contributor-faq.md) — the questions that come up in the first hour
 - [Non-goals](docs/non-goals.md) — what Plumbline will not do, and what would have to change
 - [Maintainer-owned areas](docs/maintainer-owned-areas.md) — which paths wait for review, and why
+- [Merge gate review](docs/merge-gate-review.md) — what auto-merges, what was wrong with it, and what is still accepted risk
 - [Architecture](docs/architecture.md) — how the engine, rules and parser fit together
 - [Releasing](RELEASING.md) — how versions are cut and what one promises
 - [Contributing](CONTRIBUTING.md)

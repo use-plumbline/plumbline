@@ -141,6 +141,34 @@ reading in light of the current evidence:
   repositories and 905 files, with three controls. Worth re-scoping or closing
   rather than leaving as written.
 
+## 6. Enable "Allow update branch"
+
+Required status checks were set on 2026-12-11 with **`strict: true`** —
+branches must be up to date before merging. The repository has
+`allow_update_branch: false`, so there is no "Update branch" button on a pull
+request.
+
+The combination means a pull request that falls behind `main` sits with
+auto-merge armed and never merges until its author rebases, with nothing
+saying so. Before protection, `--auto` merged immediately.
+
+```sh
+gh api -X PATCH repos/use-plumbline/plumbline -F allow_update_branch=true
+```
+
+The alternative is dropping `strict`:
+
+```sh
+# keeps the four required checks, stops requiring branches to be current
+gh api -X PATCH repos/use-plumbline/plumbline/branches/main/protection/required_status_checks \
+  -F strict=false
+```
+
+I would enable the button rather than drop `strict`. `strict` is what stops
+two individually-green pull requests from merging into a broken `main`, which
+is a failure this repository has already had three times. Context in
+[merge-gate-review.md](merge-gate-review.md).
+
 ## 5. Two labels the new issue forms would use
 
 The four forms in
