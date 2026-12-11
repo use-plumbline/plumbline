@@ -384,7 +384,7 @@ and say what you narrowed it to.
 
 Rules are the contribution this project is shaped around, so `rules/` and
 `testdata/` are deliberately **not**
-[maintainer-owned](../CONTRIBUTING.md#maintainer-owned-areas). A self-contained
+[maintainer-owned](maintainer-owned-areas.md). A self-contained
 rule — one file, one line in `all()`, two fixtures — touches no protected path
 and can merge without waiting for a maintainer, provided every box in the pull
 request template is ticked and every check is green.

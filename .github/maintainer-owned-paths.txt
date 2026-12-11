@@ -1,0 +1,51 @@
+# Maintainer-owned paths — the single source of truth.
+#
+# Read at runtime by .github/scripts/merge-gate.sh, which builds its match
+# pattern from this file. Checked against docs/maintainer-owned-areas.md and
+# .github/pull_request_template.md by .github/scripts/owned-paths.test.sh, so
+# the three cannot drift apart. Before this file existed the list was
+# duplicated in all three places and kept in sync by hand.
+#
+# A line ending in "/" is a directory prefix; anything else is an exact path.
+# Blank lines and # comments are ignored.
+#
+# Touching one of these HOLDS a pull request for review. It does not reject it.
+# The rationale for each entry is in docs/maintainer-owned-areas.md.
+
+# The rule-facing API and the engine every rule runs inside.
+internal/rule/
+internal/engine/
+internal/syntax/
+
+# Compatibility promises: the .plumbline.toml schema and the JSON wire
+# format. The rest of internal/report — text and GitHub output — is
+# contributor surface.
+internal/config/
+internal/report/json.go
+
+# The Action's contract with every workflow that uses it.
+action/
+action.yml
+
+# What CI checks, and the merge gate's own decision logic. Protecting
+# workflows but not the script they call is protection in name only.
+.github/workflows/
+.github/scripts/
+
+# This file, and the template whose boxes the gate reads. A list that does
+# not protect itself can be shortened by the pull request it is judging —
+# which is exactly what scenario 26-touches-owned-paths-list caught.
+.github/maintainer-owned-paths.txt
+.github/pull_request_template.md
+
+# The evidence base: what the corpus is, and what it currently reports.
+# corpus/classification.tsv is deliberately NOT here — the hand verdicts
+# exist to be argued with, and a second opinion is a welcome contribution.
+corpus/repos.txt
+corpus/baseline.txt
+corpus/run.sh
+corpus/classify.sh
+
+# What "passing" means for everyone else.
+.golangci.yml
+Makefile

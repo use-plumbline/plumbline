@@ -112,7 +112,16 @@ jobs:
         run: |
           shellcheck action/run.sh corpus/run.sh corpus/classify.sh \
                      .github/scripts/merge-gate.sh \
-                     .github/scripts/merge-gate.test.sh
+                     .github/scripts/merge-gate.test.sh \
+                     .github/scripts/owned-paths.test.sh
+
+      # The maintainer-owned path list decides what merges without review. It
+      # used to exist as three hand-synced copies — the gate's regex,
+      # CONTRIBUTING.md and the pull request template. Now the gate reads
+      # .github/maintainer-owned-paths.txt at runtime and this asserts the
+      # document and the template name the same set.
+      - name: The maintainer-owned path list must agree everywhere
+        run: .github/scripts/owned-paths.test.sh
 
       # The merge gate decides whether to merge somebody's code. Finding out
       # whether it is right by watching what it does to a real branch is the

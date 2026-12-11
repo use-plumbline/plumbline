@@ -82,23 +82,20 @@ wrong findings across *every* rule and every user at once — and the failure mo
 that matters most is the quiet one, because a clean Plumbline run reads as
 reassurance. A wrong rule published under Plumbline's name is the thing to avoid.
 
-Maintainer-owned:
-
-| Path | Why |
-| --- | --- |
-| `internal/rule/` | The `Rule` interface, the registry, and the AST helpers every rule is built on |
-| `internal/engine/` | File discovery, rule execution, and where severity is stamped onto findings |
-| `internal/config/` | The `.plumbline.toml` schema, which is a compatibility promise ([RELEASING.md](RELEASING.md)) |
-| `internal/syntax/` | The parser boundary — a subtly wrong `Node` corrupts every rule's view of the tree |
-| `action.yml`, `action/` | The Action's contract with every workflow that uses it |
-| `.github/workflows/` | What CI checks, and the merge gate itself |
-| `.golangci.yml`, `Makefile` | What "passing" means for everyone else |
+**The list, with the reason for each entry, is in
+[docs/maintainer-owned-areas.md](docs/maintainer-owned-areas.md).** It is not
+repeated here: the single source of truth is
+[`.github/maintainer-owned-paths.txt`](.github/maintainer-owned-paths.txt),
+which the merge gate reads at runtime, and
+`.github/scripts/owned-paths.test.sh` keeps the document and the pull request
+template in agreement with it. This paragraph used to carry a fourth copy of
+the list, kept in sync by hand.
 
 **Everything else is the contributor surface**, and that is deliberate:
-`rules/`, `testdata/`, `cmd/plumbline/`, `internal/report/` and all
+`rules/`, `testdata/`, `cmd/plumbline/`, `corpus/classification.tsv` and all
 documentation. A new rule is one file, one line in `all()`, and two fixtures —
-touching none of the above. That is the shape the project is built around, and
-the gate is set up so those contributions are not held up.
+touching none of the protected paths. That is the shape the project is built
+around, and the gate is set up so those contributions are not held up.
 
 Touching a maintainer-owned path is not discouraged, and plenty of good changes
 have to. It just means a person reads it before it lands.

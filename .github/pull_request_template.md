@@ -18,11 +18,20 @@ behaviour. For a rule, this is the same argument as its Meta.Why. -->
 
 ## Checklist
 
-- [ ] **No maintainer-owned path touched.** Nothing under `internal/rule/`,
-      `internal/engine/`, `internal/config/`, `internal/syntax/`, `action/`,
-      `.github/workflows/`, and no change to `action.yml`, `.golangci.yml` or
-      `Makefile`. (Rules in `rules/`, fixtures in `testdata/`, docs and the CLI
-      are *not* maintainer-owned — those are the contributor surface.)
+- [ ] **No maintainer-owned path touched.** The full list, and the reason for
+      each entry, is in
+      [docs/maintainer-owned-areas.md](../blob/main/docs/maintainer-owned-areas.md):
+      <!-- maintainer-owned-paths:begin -->
+      `internal/rule/`, `internal/engine/`, `internal/syntax/`,
+      `internal/config/`, `internal/report/json.go`, `action/`, `action.yml`,
+      `.github/workflows/`, `.github/scripts/`,
+      `.github/maintainer-owned-paths.txt`, `.github/pull_request_template.md`,
+      `corpus/repos.txt`, `corpus/baseline.txt`, `corpus/run.sh`,
+      `corpus/classify.sh`, `.golangci.yml`, `Makefile`.
+      <!-- maintainer-owned-paths:end -->
+      (Rules in `rules/`, fixtures in `testdata/`, `corpus/classification.tsv`,
+      docs and the CLI are *not* maintainer-owned — those are the contributor
+      surface.)
 - [ ] **No new dependency.** `go.mod` and `go.sum` are unchanged.
 - [ ] **A new rule ships with both fixtures**, at
       `testdata/rules/<rule-id>/pass.rs` and `fail.rs`, and the pass fixture
@@ -35,6 +44,8 @@ behaviour. For a rule, this is the same argument as its Meta.Why. -->
       unchanged, or `corpus/baseline.txt` was updated *and this pull request
       says which rule moved and why*, with the tables in
       [docs/corpus-run.md](../blob/main/docs/corpus-run.md) updated to match.
+      Note that `corpus/baseline.txt` is maintainer-owned, so a change that
+      moves the corpus numbers will be held for review — deliberately.
 
 ## How a reviewer can check this
 

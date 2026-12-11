@@ -61,11 +61,37 @@ reasons=()
 # self-contained rule with its two fixtures is exactly the change
 # this gate exists to land without ceremony.
 #
-# Kept in sync by hand with CONTRIBUTING.md's "Maintainer-owned
-# areas" and with the pull request template's first checkbox.
+# The list itself lives in .github/maintainer-owned-paths.txt and is
+# read at runtime, so there is one copy rather than three. It used to be
+# duplicated here, in CONTRIBUTING.md and in the pull request template,
+# kept in sync by hand; owned-paths.test.sh now enforces that the
+# document and the template agree with the file.
+#
+# This is read from the BASE branch's checkout, not the pull request's,
+# because pull_request_target checks out the base ref. A pull request
+# cannot shorten the list that judges it.
 # ---------------------------------------------------------------
+owned_list="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/maintainer-owned-paths.txt"
+if [ ! -r "$owned_list" ]; then
+  echo "merge-gate: cannot read $owned_list" >&2
+  exit 1
+fi
+
+# A line ending in "/" is a directory prefix and matches anything beneath it.
+# Anything else is an exact path and is anchored at both ends. Only "." needs
+# escaping; no entry contains another regex metacharacter, and the test
+# asserts that.
+protected=$(grep -vE '^[[:space:]]*(#|$)' "$owned_list" \
+  | sed 's/\./\\./g' \
+  | awk '{ if (substr($0, length($0)) == "/") printf "%s|", $0; else printf "%s$|", $0 }' \
+  | sed 's/|$//')
+if [ -z "$protected" ]; then
+  echo "merge-gate: $owned_list lists no paths; refusing to run with an empty list" >&2
+  exit 1
+fi
+protected="^($protected)"
+
 files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
-protected='^(internal/rule/|internal/engine/|internal/config/|internal/syntax/|action/|action\.yml$|\.github/workflows/|\.golangci\.yml$|Makefile$)'
 hits=$(grep -E "$protected" <<<"$files" || true)
 if [ -n "$hits" ]; then
   reasons+=("maintainer-owned paths touched: $(tr '\n' ' ' <<<"$hits")")
