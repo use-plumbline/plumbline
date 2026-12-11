@@ -140,3 +140,21 @@ reading in light of the current evidence:
 - **#32**, corpus expansion. Largely satisfied: the corpus is twelve
   repositories and 905 files, with three controls. Worth re-scoping or closing
   rather than leaving as written.
+
+## 5. Two labels the new issue forms would use
+
+The four forms in
+[`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/) reference only labels
+that already exist, so they work as they are. Two more would classify the
+incoming reports better, and creating labels is a repository change:
+
+```sh
+gh label create false-positive \
+  --description "A rule fired on correct code" --color fbca04
+gh label create missed-detection \
+  --description "A real defect no rule reported" --color d4c5f9
+```
+
+Then add them to the `labels:` list in `1-false-positive.yml` and
+`2-missed-detection.yml`. A form naming a label that does not exist loses the
+label silently, which is why they are not referenced yet.
