@@ -133,5 +133,11 @@ codes — so they probably do not.
 
 ---
 
-See also [maintainer-owned-areas.md](maintainer-owned-areas.md), which is about
-who reviews what rather than about what the tool does.
+See also:
+
+- [threat-model.md](threat-model.md) — what the rules cover and the longer list
+  of what they do not, including why several gaps are *not* backlog items
+- [adr/](adr/) — the decisions behind several of these entries, with their costs
+- [spikes/](spikes/) — the measurements two of these entries rest on
+- [maintainer-owned-areas.md](maintainer-owned-areas.md) — who reviews what,
+  rather than what the tool does

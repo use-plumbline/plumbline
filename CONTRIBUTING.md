@@ -9,7 +9,9 @@ guide is mostly about that path.
 | Never built it before | [docs/first-15-minutes.md](docs/first-15-minutes.md) |
 | Writing a rule | [docs/adding-a-rule.md](docs/adding-a-rule.md), starting from [`rules/_template/`](rules/_template/) |
 | Stuck on something specific | [docs/contributor-faq.md](docs/contributor-faq.md) |
-| Wondering if an idea is in scope | [docs/non-goals.md](docs/non-goals.md) |
+| Wondering if an idea is in scope | [docs/non-goals.md](docs/non-goals.md), then [docs/threat-model.md](docs/threat-model.md) |
+| Plumbline got your code wrong | [docs/wrong-finding.md](docs/wrong-finding.md) |
+| Wondering why the design is like this | [docs/adr/](docs/adr/) |
 | What waits for review, and why | [docs/maintainer-owned-areas.md](docs/maintainer-owned-areas.md) |
 
 ## Getting set up

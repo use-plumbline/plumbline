@@ -151,7 +151,10 @@ The rules it does have carry known blind spots, listed in the
 - [Your first fifteen minutes](docs/first-15-minutes.md) — build it, see it find a real defect
 - [Adding a rule](docs/adding-a-rule.md) — the `Rule` interface, the fixture convention, and how to see the AST
 - [Contributor FAQ](docs/contributor-faq.md) — the questions that come up in the first hour
+- [Threat model](docs/threat-model.md) — what the rules defend against, and the longer list of what they do not
 - [Non-goals](docs/non-goals.md) — what Plumbline will not do, and what would have to change
+- [When Plumbline is wrong](docs/wrong-finding.md) — how a false positive is reported, settled and pinned
+- [Decision records](docs/adr/) and [spikes](docs/spikes/) — why the design is what it is, and measured investigations
 - [Maintainer-owned areas](docs/maintainer-owned-areas.md) — which paths wait for review, and why
 - [Merge gate review](docs/merge-gate-review.md) — what auto-merges, what was wrong with it, and what is still accepted risk
 - [Architecture](docs/architecture.md) — how the engine, rules and parser fit together
