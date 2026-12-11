@@ -1,0 +1,70 @@
+name: Missed detection
+description: A real defect that Plumbline did not report
+labels: ["enhancement", "area:rules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A rule that stays quiet when it should not is worse than one that is
+        noisy, because a clean run reads as reassurance.
+
+        This is for a defect that falls within an **existing** rule's stated
+        scope. If it needs a rule that does not exist yet, use **Rule
+        proposal** instead.
+
+  - type: input
+    id: rule
+    attributes:
+      label: Which rule should have caught it
+      placeholder: missing-auth
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Plumbline version
+      placeholder: v0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: The Rust that should have been reported
+      render: rust
+    validations:
+      required: true
+
+  - type: textarea
+    id: consequence
+    attributes:
+      label: What goes wrong on chain
+      description: |
+        The same argument as the rule's `Meta.Why`: what does a user of this
+        contract actually lose? A finding nobody can act on is not worth
+        reporting.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why-missed
+    attributes:
+      label: Why you think it was missed, if you know
+      description: Optional. A guess at the shape the rule does not recognise.
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ### What has to be true to close this
+
+        - The case is added to `testdata/rules/<rule>/fail.rs` with a marker on
+          the line the finding belongs on
+        - The rule reports it, and still reports nothing in its `pass.rs`
+        - `make corpus` is run and **every new finding is read**, not just
+          counted. Widening a rule is how false positives arrive, and the
+          corpus is where that shows up before a user sees it
+        - If widening it costs more false positives than it buys true ones,
+          that trade is stated in the issue and the rule is left alone

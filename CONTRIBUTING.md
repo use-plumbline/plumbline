@@ -4,6 +4,14 @@ Most contributions to Plumbline are **new rules**, and a rule is deliberately a
 small, self-contained change: one file, one line in a list, two fixtures. This
 guide is mostly about that path.
 
+| | |
+| --- | --- |
+| Never built it before | [docs/first-15-minutes.md](docs/first-15-minutes.md) |
+| Writing a rule | [docs/adding-a-rule.md](docs/adding-a-rule.md), starting from [`rules/_template/`](rules/_template/) |
+| Stuck on something specific | [docs/contributor-faq.md](docs/contributor-faq.md) |
+| Wondering if an idea is in scope | [docs/non-goals.md](docs/non-goals.md) |
+| What waits for review, and why | [docs/maintainer-owned-areas.md](docs/maintainer-owned-areas.md) |
+
 ## Getting set up
 
 You need Go 1.23 or newer. The Rust grammar is compiled through cgo, so you

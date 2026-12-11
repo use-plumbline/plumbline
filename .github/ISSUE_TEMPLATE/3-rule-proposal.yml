@@ -1,0 +1,103 @@
+name: Rule proposal
+description: A new rule Plumbline does not have
+labels: ["enhancement", "area:rules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **A new rule needs a real finding in a real contract.** Repository,
+        commit, file, line. Not a plausible vulnerability class, not a CVE from
+        another ecosystem, not a pattern from a blog post.
+
+        This is not bureaucracy. `contractmeta-missing` shipped reporting
+        **149 of 153** contract declarations in the corpus. Every finding is
+        factually correct and the rule is still wrong, because a rule that
+        fires on 97% of idiomatic contracts is not finding defects — it is
+        disagreeing with the ecosystem, and it teaches people to ignore
+        everything else Plumbline says.
+
+        Please read [non-goals.md](../blob/main/docs/non-goals.md) first.
+
+  - type: input
+    id: id
+    attributes:
+      label: Proposed rule ID
+      description: kebab-case, stating what is wrong rather than what to do
+      placeholder: missing-ttl-extension
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence — a real contract this fires on
+      description: |
+        Repository URL, commit SHA, file path and line number, for at least
+        one case. A permalink to the line is ideal.
+      placeholder: |
+        https://github.com/org/repo/blob/<sha>/contracts/thing/src/lib.rs#L274
+        — writes persistent storage at 274, never extends the TTL
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters on chain
+      description: |
+        What a user of the contract loses. This becomes `Meta.Why`. If you
+        cannot write this sentence, it is probably a clippy rule rather than a
+        Plumbline rule.
+    validations:
+      required: true
+
+  - type: textarea
+    id: fix
+    attributes:
+      label: The concrete remedy
+      description: |
+        Becomes `Meta.Fix`. Name the API to call. "Be careful" is not a fix;
+        "call require_auth() on the admin loaded from storage" is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: not-flagged
+    attributes:
+      label: What must NOT be flagged
+      description: |
+        The cases a naive implementation gets wrong, which become the rule's
+        `pass.rs`. This field is where a proposal is usually won or lost — the
+        narrowing is the rule.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: existing
+    attributes:
+      label: Could an existing rule be widened instead?
+      description: |
+        Six rules exist. Widening one is almost always better than adding a
+        seventh, because each new rule is another thing that can be wrong
+        about somebody's contract.
+      options:
+        - "No — no existing rule covers this shape"
+        - "Maybe, and I have said which below"
+        - "I have not checked"
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ### What has to be true to close this
+
+        - The rule exists in `rules/`, registered in `all()`, with both
+          fixtures
+        - `make corpus` has been run and **every** finding read — not counted
+        - The corpus hit rate is defensible, and if it is not, the rule is
+          narrowed until it is and the narrowing is stated
+        - `testdata/sample-contract` stays completely clean; CI fails
+          otherwise
+        - `docs/corpus-run.md` records the rule's precision with its sample
+          size, including an honest note if the sample is thin

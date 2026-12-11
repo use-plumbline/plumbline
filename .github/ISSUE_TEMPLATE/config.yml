@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/use-plumbline/plumbline/security/policy
+    about: >-
+      Do not open an issue. See the security policy. Note that a rule which
+      misses a bug is NOT a vulnerability — that one is an ordinary issue, and
+      a welcome one.
+  - name: First time here?
+    url: https://github.com/use-plumbline/plumbline/blob/main/docs/first-15-minutes.md
+    about: Build it, see it find a real defect, and know where to start.
+  - name: What Plumbline will not do
+    url: https://github.com/use-plumbline/plumbline/blob/main/docs/non-goals.md
+    about: Stated non-goals, each with what would have to change to reconsider.

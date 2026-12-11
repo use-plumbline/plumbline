@@ -1,0 +1,64 @@
+name: Bug
+description: Plumbline crashed, produced wrong output, or the Action misbehaved
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the tool itself — the CLI, the Action, output formats,
+        configuration. If a *rule* is wrong about some code, use **False
+        positive** or **Missed detection** instead; those have the fields that
+        make a rule bug actionable.
+
+  - type: input
+    id: version
+    attributes:
+      label: Plumbline version
+      placeholder: v0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: OS, Go version, and how you ran it
+      placeholder: ubuntu-24.04, go 1.23.12, GitHub Action pinned at v0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: The exact command or workflow step
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+      description: |
+        Include the exit status if it is part of the problem — `--fail-on`
+        defaults to `error`, so a run with only warnings exits 0 by design.
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output, verbatim
+      render: text
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ### What has to be true to close this
+
+        - A test reproduces the failure and fails before the fix
+        - The fix is in the narrowest package that can hold it
+        - If it changed the JSON output or the config schema, that is called
+          out — both are documented compatibility promises
+          ([RELEASING.md](../blob/main/RELEASING.md))

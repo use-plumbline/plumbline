@@ -1,0 +1,92 @@
+name: False positive
+description: Plumbline reported something that is not a defect
+labels: ["bug", "area:rules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is the most useful issue you can open.** A rule that fires on
+        correct code teaches people to ignore Plumbline, and a tool people
+        ignore protects nothing.
+
+        Every false positive accepted here becomes a case in that rule's
+        `pass.rs` fixture, which is what stops it from coming back.
+
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      description: As printed in the finding, e.g. missing-auth
+      placeholder: missing-auth
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Plumbline version
+      description: Output of `plumbline --version`, or the Action tag you pinned
+      placeholder: v0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding, verbatim
+      description: Copy the whole line, including the file, line and column.
+      placeholder: |
+        src/lib.rs:42:12: error: [missing-auth] transfer writes storage but no path through it calls require_auth (write at line 44)
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: The smallest Rust that reproduces it
+      description: |
+        Trim it as far as you can while it still fires. It must be valid
+        Rust — Plumbline skips files it cannot parse. If you can get it down
+        to something self-contained, it becomes a fixture almost verbatim.
+      render: rust
+    validations:
+      required: true
+
+  - type: textarea
+    id: why-correct
+    attributes:
+      label: Why the code is correct
+      description: |
+        The important field. Name the thing Plumbline cannot see — the auth on
+        a path it did not follow, the helper in another module, the type that
+        makes the arithmetic safe. "This is fine" is not enough to build a
+        fixture from.
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ### What has to be true to close this
+
+        So you know what is being aimed at, and can tell whether the fix
+        actually fixed it:
+
+        - The case is added to `testdata/rules/<rule>/pass.rs` with a comment
+          saying why it is not a finding
+        - The rule no longer fires on it, and still fires on everything in its
+          `fail.rs`
+        - `make corpus-check` is re-run, and any change in the counts is
+          stated — narrowing a rule can remove true positives too, and that
+          trade gets decided explicitly rather than discovered later
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you post
+      options:
+        - label: The snippet is valid Rust and Plumbline actually reports it
+          required: true
+        - label: I checked [non-goals.md](../blob/main/docs/non-goals.md) — some of these are known and deliberate, such as the single-file analysis
+          required: false

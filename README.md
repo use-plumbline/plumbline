@@ -139,12 +139,21 @@ The rules it does have carry known blind spots, listed in the
 
 ## Documentation
 
+**Using it**
+
 - [The corpus run](docs/corpus-run.md) — what the rules were checked against, and what they got wrong
-- [Architecture](docs/architecture.md) — how the engine, rules and parser fit together
 - [Configuration](docs/configuration.md) — `.plumbline.toml`, severities and excludes
 - [The GitHub Action](docs/github-action.md) — inputs, outputs and exit codes
 - [JSON output](docs/json-output.md) — the schema, for tooling
+
+**Contributing**
+
+- [Your first fifteen minutes](docs/first-15-minutes.md) — build it, see it find a real defect
 - [Adding a rule](docs/adding-a-rule.md) — the `Rule` interface, the fixture convention, and how to see the AST
+- [Contributor FAQ](docs/contributor-faq.md) — the questions that come up in the first hour
+- [Non-goals](docs/non-goals.md) — what Plumbline will not do, and what would have to change
+- [Maintainer-owned areas](docs/maintainer-owned-areas.md) — which paths wait for review, and why
+- [Architecture](docs/architecture.md) — how the engine, rules and parser fit together
 - [Releasing](RELEASING.md) — how versions are cut and what one promises
 - [Contributing](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)

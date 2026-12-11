@@ -7,6 +7,11 @@ read the rest of the codebase.
 This guide is everything you need. If something here is wrong or missing, that is
 a bug worth reporting.
 
+Not set up yet? [first-15-minutes.md](first-15-minutes.md) comes first. Stuck on
+something specific? [contributor-faq.md](contributor-faq.md). Wondering whether
+the rule you have in mind is in scope at all?
+[non-goals.md](non-goals.md), before you write it.
+
 ## Before you start
 
 ```sh
@@ -22,9 +27,20 @@ You need Go 1.23+ and a C compiler (the Rust grammar is linked through cgo).
 **No Rust toolchain is required** to build or test Plumbline — it reads Rust, it
 does not compile it.
 
-## Work an existing rule as your template
+## Start from the template
 
-**Start by reading [`rules/missing_auth.go`](../rules/missing_auth.go).** It is
+```sh
+cat rules/_template/README.md
+```
+
+[`rules/_template/`](../rules/_template/) is `rule.go` plus both fixtures, with
+the three `cp` commands that turn it into a rule. It declares `package rules`,
+so copying it needs no edit to the package line, and `make template-check`
+keeps it compiling.
+
+## Then work an existing rule as your model
+
+**Read [`rules/missing_auth.go`](../rules/missing_auth.go).** It is
 the most complete of the shipped rules and shows nearly every technique you will need:
 walking a function body, recognising a method call, following a call chain, and
 following calls into helper functions.
@@ -106,13 +122,22 @@ One line in `all()` in [`rules/rules.go`](../rules/rules.go):
 ```go
 func all() []rule.Rule {
 	return []rule.Rule{
+		ContractmetaMissing{},
 		MissingAuth{},
-		MissingReinitGuard{},   // <- yours
+		MissingReinitGuard{},
+		MissingTTLExtension{},
 		PanicInContract{},
 		UncheckedArithmetic{},
+		YourRule{},             // <- yours
 	}
 }
 ```
+
+**Do not skip this step and assume the tests will catch it.** They will not:
+`go test ./rules/` is **green** with a complete, unregistered rule sitting in
+the package, because the harness below is driven off the registry. An
+unregistered rule does not exist as far as the tests are concerned. Confirm
+with `./bin/plumbline --list-rules`.
 
 That is the whole registration mechanism. It is an explicit list rather than
 `init()` side effects, so adding a rule stays a diff a reviewer can read in full.
@@ -403,7 +428,9 @@ A hold is not a rejection. It prints its reasons in the workflow log.
 ## 10. Checklist
 
 - [ ] `rules/your_rule.go`, importing only `internal/rule`
-- [ ] Registered in `all()` in `rules/rules.go`
+- [ ] Registered in `all()` in `rules/rules.go` — verified with
+      `./bin/plumbline --list-rules`, not assumed
+- [ ] Template header comments deleted from your copies
 - [ ] `Meta` has ID, severity, summary, why, fix
 - [ ] `testdata/rules/<id>/pass.rs` with the tricky non-findings, commented
 - [ ] `testdata/rules/<id>/fail.rs` with `//~ <id>` markers on the right lines
