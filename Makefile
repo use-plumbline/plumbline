@@ -6,7 +6,7 @@ LDFLAGS := -X main.version=$(VERSION)
 # Paths passed to `make run`, e.g. make run ARGS="--format github testdata"
 ARGS ?= testdata/sample-contract
 
-.PHONY: help build test lint cover run corpus corpus-check corpus-classify clean
+.PHONY: help build test lint template-check cover run corpus corpus-check corpus-classify clean
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -24,13 +24,23 @@ test: ## Run the test suite with the race detector
 # the repository's own files under thousands of lines about the toolchain's own
 # test data. That makes the target useless exactly when somebody is pinning
 # their Go version to match go.mod.
-lint: ## Check formatting, vet, and run golangci-lint
+lint: template-check ## Check formatting, vet, and run golangci-lint
 	@unformatted=$$(git ls-files '*.go' | xargs gofmt -l); \
 	if [ -n "$$unformatted" ]; then \
 		echo "gofmt needs to run on:"; echo "$$unformatted"; exit 1; \
 	fi
 	go vet ./...
 	golangci-lint run
+
+# rules/_template is the starting point a contributor copies. Its directory
+# name begins with an underscore, which means `./...` does not match it: `go
+# build ./...`, `go vet ./...` and `golangci-lint run` all skip it in silence.
+# A broken template would therefore pass every check here and fail only for
+# the person who copied it. Naming the directory explicitly does compile it.
+template-check: ## Compile and vet the rule template, which ./... silently skips
+	go build -o /dev/null ./rules/_template
+	go vet ./rules/_template
+	@echo "template-check: rules/_template compiles"
 
 cover: ## Report test coverage per function
 	go test -coverprofile=coverage.out ./...

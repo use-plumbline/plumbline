@@ -43,6 +43,15 @@ jobs:
       - name: go build
         run: go build ./...
 
+      # rules/_template is the starting point docs/adding-a-rule.md tells a
+      # contributor to copy. Its directory name begins with an underscore, so
+      # every `./...` pattern above skips it in silence — a template with a
+      # type error would pass this whole job and fail only for the person who
+      # copied it. Verified: `go build ./...` exits 0 with a deliberate type
+      # error in that directory, while this step exits 1.
+      - name: Rule template must compile
+        run: make template-check
+
       # The Rust grammar is linked through cgo, so the race detector is
       # checking the boundary as much as the Go code.
       - name: go test -race
