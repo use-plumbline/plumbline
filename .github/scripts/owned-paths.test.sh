@@ -47,11 +47,17 @@ fi
 # --- shape check ---------------------------------------------------------
 # The gate escapes "." and nothing else, so any other regex metacharacter in
 # an entry would silently change what the pattern matches.
+# Stated as an allow-list rather than as a list of regex metacharacters to
+# reject. Enumerating the metacharacters means writing a bracket expression
+# full of backslashes whose meaning differs between a shell glob and a POSIX
+# bracket expression — the kind of cleverness this check exists to prevent
+# elsewhere. A path entry has no business containing anything but these.
+allowed='A-Za-z0-9._/-'
+
 while IFS= read -r p; do
-  case $p in
-    *[\*\+\?\[\]\(\)\{\}\|\^\$\\]*)
-      note "entry contains a regex metacharacter the gate does not escape: $p" ;;
-  esac
+  if printf '%s' "$p" | LC_ALL=C grep -q "[^$allowed]"; then
+    note "entry has a character outside [$allowed], which the gate's pattern builder does not escape: $p"
+  fi
   case $p in
     /*) note "entry must not start with / (the gate anchors at the repo root): $p" ;;
   esac
@@ -69,6 +75,9 @@ between() {
 }
 
 backticked() {
+  # shellcheck disable=SC2016  # the backticks are literal markdown, not a
+  # command substitution to expand: the markers delimit a region whose paths
+  # are written as `code` spans in both files.
   grep -oE '`[^`]+`' | tr -d '`' | sort -u
 }
 
