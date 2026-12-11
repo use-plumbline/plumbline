@@ -54,11 +54,31 @@ jobs:
       # Pinned, like golangci-lint, so the scanner and its behaviour do not
       # change underneath the result. v1.10.0 rather than the newest release,
       # which at time of writing was a day old.
+      #
+      # GOTOOLCHAIN=auto is set for this step ONLY, and the reason is the
+      # finding at the bottom of this file. setup-go pins GOTOOLCHAIN=local,
+      # and govulncheck v1.10.0 declares `go >= 1.26.0`, so the install fails
+      # outright with:
+      #
+      #   golang.org/x/vuln@v1.10.0 requires go >= 1.26.0
+      #   (running go 1.23.12; GOTOOLCHAIN=local)
+      #
+      # Letting Go fetch a newer toolchain to BUILD the scanner is correct;
+      # letting it do so for the scan itself would not be, because then the
+      # scan would report on a standard library this project does not build
+      # against, and the 65 advisories below would silently disappear from the
+      # result without anything having been fixed.
       - name: Install govulncheck
+        env:
+          GOTOOLCHAIN: auto
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
 
+      # Scanned with the project's own Go, inherited from go.mod, so the
+      # result describes the binary this repository actually produces.
       - name: Scan called code
-        run: govulncheck ./...
+        run: |
+          govulncheck -version
+          govulncheck ./...
 
       # Not gating: this is the number that does not block but does want
       # looking at, and it is printed so the log carries it.

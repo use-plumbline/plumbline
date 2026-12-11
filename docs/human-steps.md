@@ -173,6 +173,22 @@ ships 1.22.2 and that the resulting error looks like a network fault.
 go 1.25
 ```
 
+There is already a second, smaller symptom. The pinned scanner cannot be
+**built** with the project's Go. `setup-go` sets `GOTOOLCHAIN=local`, and
+`govulncheck` v1.10.0 declares `go >= 1.26.0`, so the first run of the Deep
+checks workflow failed with:
+
+```
+golang.org/x/vuln@v1.10.0 requires go >= 1.26.0
+(running go 1.23.12; GOTOOLCHAIN=local)
+```
+
+That is worked around by setting `GOTOOLCHAIN=auto` for the install step alone,
+so the scanner is built with a newer toolchain while the *scan* still runs
+against the project's Go — otherwise the 65 advisories would vanish from the
+report without anything having been fixed. The workaround is correct but it is
+a workaround, and tooling requiring a newer Go will keep happening.
+
 My reading: raise it. Nothing in the codebase needs 1.23 specifically, the
 released binary is the artifact other people run in their CI, and "none of the
 65 are reachable from our code" is a narrower claim than it sounds — it is true
