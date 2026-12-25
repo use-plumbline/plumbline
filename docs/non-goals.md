@@ -12,9 +12,10 @@ be reconsidered.
 It parses Rust with tree-sitter and matches shapes in the syntax tree. It does
 not resolve names, check types, expand macros, or evaluate constants. When a
 rule needs to know an expression's type — `unchecked-arithmetic` does — it
-infers it from local syntax, which is why that rule is the least precise one
-Plumbline ships (**64% precision, n=59**; see
-[corpus-run.md](corpus-run.md)).
+reads declarations in the same file and reports what it still cannot type. That
+is enough for 95% precision on the corpus (n=40; see
+[corpus-run.md](corpus-run.md)), and it is as far as this goes: a type declared
+in another file stays unknown.
 
 **Would reconsider if:** someone shows a rule class that is valuable and
 simply cannot be expressed syntactically. The cost is a Rust toolchain

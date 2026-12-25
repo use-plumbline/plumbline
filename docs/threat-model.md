@@ -55,7 +55,7 @@ Two capabilities worth stating because they are easy to get wrong:
 | --- | --- | --- | --- |
 | Call a state-mutating entry point nobody authorized — move balances, reassign admin, reconfigure | `missing-auth` | error | 75% (n=24) |
 | Call the initializer a second time and replace the admin after deployment | `missing-reinit-guard` | warning | 100% (n=4) |
-| Overflow or underflow a token amount to mint value or escape a balance check | `unchecked-arithmetic` | warning | 64% (n=59) |
+| Overflow or underflow a token amount to mint value or escape a balance check | `unchecked-arithmetic` | warning | 95% (n=40) |
 | Let a persistent entry be archived, so state the contract depends on is gone | `missing-ttl-extension` | warning | 93% (n=15) |
 | Receive an opaque host error instead of a contract error code, so a caller cannot distinguish or handle the failure | `panic-in-contract` | warning | 99% (n=90) |
 | — (not an attack) deployed wasm carries no authored version or source metadata | `contractmeta-missing` | note | 100% (n=149) |

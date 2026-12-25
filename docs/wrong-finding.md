@@ -153,12 +153,12 @@ pinned by a fixture:
 | 3 | one-shot initializers | 2 | a `has(&k)` guard makes a function callable once |
 | 4 | ledger arithmetic read as token arithmetic | 5 | `sequence() + n` is u32 TTL work, not a balance |
 
-Twenty-eight remain in the current corpus, hand-classified in
+Ten remain in the current corpus, hand-classified in
 [`corpus/classification.tsv`](../corpus/classification.tsv):
 
 | Rule | False positives | Cause |
 | --- | --- | --- |
-| `unchecked-arithmetic` | 21 | 20 are unresolved `u32`; see [spike 001](spikes/001-unchecked-arithmetic-precision.md) |
+| `unchecked-arithmetic` | 2 | a `u32` accumulator typed by the return type ([#33](https://github.com/use-plumbline/plumbline/issues/33)), and a product of two constants |
 | `missing-auth` | 6 | 2 test-only mocks, 4 unrecognised one-shot guard shapes |
 | `missing-ttl-extension` | 1 | the cross-crate helper, [spike 002](spikes/002-cross-module-ttl.md) |
 | `panic-in-contract` | 1 | |
@@ -170,15 +170,15 @@ Merkle proof. Both are excluded from the precision denominator and counted
 anyway, because a syntactic rule genuinely cannot evaluate them and pretending
 otherwise would flatter the numbers.
 
-**Class 4 is not closed.** It is the same `widthUnknown` mechanism as 20 of the
-21 current `unchecked-arithmetic` false positives — fixed for SDK accessors
-before v0.1.0, still open for struct fields and local function returns. A class
-of false positive can be narrowed without being eliminated, and saying which is
-the point of keeping this list.
+**Class 4 is narrowed, not closed.** SDK accessors were fixed before v0.1.0, and
+struct fields and local function returns on 2026-12-25, which removed 19 false
+positives and no true ones. A `u32` whose type the file does not state is still
+reported. A class of false positive can be narrowed without being eliminated,
+and saying which is the point of keeping this list.
 
 ## One reviewer, no second opinion
 
-All 343 corpus findings were classified by one person. There is no second
+All 324 corpus findings were classified by one person. There is no second
 opinion in the repository, and the verdicts are checked in precisely so they
 can be argued with.
 

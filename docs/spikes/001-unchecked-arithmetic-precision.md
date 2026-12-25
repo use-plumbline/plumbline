@@ -1,6 +1,10 @@
 # Spike 001 — why `unchecked-arithmetic` is at 64%
 
-**Status:** closed, with a recommendation. Not implemented.
+**Status:** closed, with a recommendation. Implemented on 2026-12-25 in
+[`rules/local_types.go`](../../rules/local_types.go): 59 findings became 40, 19
+of the 20 `u32` false positives went away, and no true positive was lost. The
+one left is a `u32` typed by its function's own return type, issue #33. The
+text below is the spike as written, before the change.
 **Measured:** 2026-12-11, against the twelve-repository corpus at
 [`corpus/repos.txt`](../../corpus/repos.txt).
 

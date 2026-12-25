@@ -116,8 +116,8 @@ Reference repositories first, then production, then the three controls.
 | `missing-reinit-guard` | warning | 1 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | **4** |
 | `missing-ttl-extension` | warning | 7 | 3 | 1 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | **15** |
 | `panic-in-contract` | warning | 57 | 17 | 11 | 0 | 2 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | **90** |
-| `unchecked-arithmetic` | warning | 29 | 2 | 24 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **59** |
-| **Total** | | **144** | **76** | **60** | **11** | **7** | **14** | **9** | **17** | **1** | **3** | **1** | **0** | **343** |
+| `unchecked-arithmetic` | warning | 29 | 2 | 5 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **40** |
+| **Total** | | **144** | **76** | **41** | **11** | **7** | **14** | **9** | **17** | **1** | **3** | **1** | **0** | **324** |
 
 This table is printed by `./corpus/classify.sh`, which reads the same summary
 the counts come from, so it can be diffed against the tool rather than trusted.
@@ -139,7 +139,7 @@ six rules look for, which is a much smaller claim.
 
 **Every finding in the table above was read against its source line.** There is
 no sampling this run. The verdict for each one is in
-[`corpus/classification.tsv`](../corpus/classification.tsv): 343 rows, one per
+[`corpus/classification.tsv`](../corpus/classification.tsv): 324 rows, one per
 finding, with the repository, rule, file, line and a note for anything that is
 not a true positive.
 
@@ -170,7 +170,7 @@ counts from one corpus, not confidence intervals, and they should be read as
 | `missing-reinit-guard` | 4 | 4 | 0 | 0 | 100% (n=4) | 4 / 4 |
 | `missing-ttl-extension` | 15 | 14 | 1 | 0 | 93% (n=15) | 15 / 15 |
 | `panic-in-contract` | 90 | 89 | 1 | 0 | 99% (n=90) | 90 / 90 |
-| `unchecked-arithmetic` | 59 | 38 | 21 | 0 | 64% (n=59) | 59 / 59 |
+| `unchecked-arithmetic` | 40 | 38 | 2 | 0 | 95% (n=40) | 40 / 40 |
 
 `n` is the denominator precision was computed over: true positives plus false
 positives, excluding undecidable. "Read" is how many of the rule's findings
@@ -481,18 +481,31 @@ fixed and demonstrated by fixture, not a measured improvement to these numbers.
 
 ---
 
-## `unchecked-arithmetic` — 59 findings, 38 true positives
+## `unchecked-arithmetic` — 40 findings, 38 true positives
 
 | | |
 | --- | --- |
 | True positive | 38 |
-| False positive | 21 |
-| Precision | **64% (n=59)** |
+| False positive | 2 |
+| Precision | **95% (n=40)** |
 
-This is the weakest rule in the corpus by measured precision, and the expansion
-is what showed it. The previous document reported 54 true positives and one
-false positive out of 55. That count was wrong: it treated the `u32` counters in
-`scout-soroban-examples` as token arithmetic, and they are not.
+Until 2026-12-25 this was the weakest rule in the corpus: 59 findings, 21 of
+them false, 64%. The rule reports an operand it cannot type, and it could not
+type a struct field or the result of a helper, so a `u32` proposal counter and
+an `i128` balance looked identical to it. It now reads both from their
+declarations in the same file, which is what
+[spike 001](spikes/001-unchecked-arithmetic-precision.md) recommended.
+
+| | Findings | TP | FP | Precision |
+| --- | --- | --- | --- | --- |
+| Before | 59 | 38 | 21 | 64% (n=59) |
+| After | 40 | 38 | 2 | 95% (n=40) |
+
+Nineteen findings went away. All nineteen had been classified as false
+positives, no true positive was lost, and nothing new was reported. They were
+in one repository, `scout-soroban-examples`: seven in `governance`, one in its
+`mock-contract` and eleven in `multisig`. So this is a measured gain on one
+team's code, not evidence of 95% on yours.
 
 Twenty-five of the thirty-eight true positives are in
 `soroban-examples/liquidity_pool` — reserve and share arithmetic on `i128`,
@@ -502,39 +515,22 @@ Blend's backstop. `eth_abi` is a true positive of a different shape:
 `input.b + input.c` on Solidity `uint256`, decoded through `alloy`, which
 overflows the same way.
 
-### The 21 false positives
+### The 2 false positives
 
-They are two shapes.
-
-**Twenty are `u32` counters the rule could not type.** The rule reports an
-operand it cannot resolve, deliberately — narrowing to *known* 128-bit operands
-drops most of the true positives in `liquidity_pool`. Struct field types are one
-of the things it cannot resolve, so an `i128` balance and a `u32` proposal
-counter look identical to it.
-
-| File | Lines | Count |
-| --- | --- | --- |
-| `scout/governance/governance/src/lib.rs` | 124, 177, 179, 194, 197, 205 (×2) | 7 |
-| `scout/governance/mock-contract/src/lib.rs` | 31 | 1 |
-| `scout/multisig/src/lib.rs` | 161, 173, 229, 241, 284, 315, 380, 386, 395, 409, 424 | 11 |
-| `soroban-examples/alloc/src/lib.rs` | 18 | 1 |
-
-The counters are `u32` — proposal ids, vote totals, confirmation counts. The
-allocator accumulator is the same defect the previous document recorded:
+**One is a `u32` accumulator.** `soroban-examples/alloc/src/lib.rs:18` reports
 `sum += i` inside `pub fn sum(_env: Env, count: u32) -> u32`, where Rust infers
-`u32` from the return type.
+`u32` from the function's own return type. Issue #33 tracks it.
 
 **One is a compile-time constant.** `blend-contracts-v2/backstop/src/contract.rs:192`
 reports `50_000_000 * SCALAR_7`, which is a multiplication of two `const i128`
-values. Quotes the rule's own rationale: overflow would be a compile error, not
-a silently wrapped balance. A constant expression cannot overflow at run time.
-The finding beside it on the same line, `drop_total + MAX_BACKFILLED_EMISSIONS`,
-is a true positive: `drop_total` is runtime data.
+values. Overflow there would be a compile error, not a silently wrapped
+balance. The finding beside it on the same line,
+`drop_total + MAX_BACKFILLED_EMISSIONS`, is a true positive: `drop_total` is
+runtime data.
 
-Both shapes have the same root cause — the rule's type inference is syntactic,
-and reporting unknown operands is the documented trade-off. That does not make
-them true positives. It makes the trade-off measurably expensive, and 21 of 59
-is the price. Issue #33 tracks the `u32` class.
+What the rule still cannot type, it still reports: a struct or helper declared
+in another file, a name declared twice with different types, and anything that
+comes out of a macro.
 
 ---
 
@@ -565,7 +561,7 @@ Two things are worth stating plainly about this rule:
   constructor-established invariant is idiomatic; returning a typed error from
   a path that cannot be reached from user input is not obviously better. The
   rule's `Why` argues that clients cannot match an opaque host error, which is
-  true. But 90 findings — 26% of everything Plumbline says — is a lot of
+  true. But 90 findings — 28% of everything Plumbline says — is a lot of
   annotations for a rule arguing about error shape.
 - **It does not follow calls into helpers.** The fixture says so. A panic inside
   a helper called from an entry point is invisible, so the count is a floor.
@@ -600,7 +596,7 @@ That leaves 153 real contract declarations:
 - **The other 149 are reported.** Every finding is factually correct: the
   metadata really is absent.
 
-So this is not a false positive in the sense the twenty-one arithmetic findings
+So this is not a false positive in the sense the two remaining arithmetic findings
 are — the rule is not wrong about the code. The problem is that 149 of 153 is
 not a defect rate, it is a rule disagreeing with the ecosystem's convention. One
 of the three controls, Litemint, is the only repository that authors metadata
@@ -622,14 +618,12 @@ thing that caught the rate was pointing it at real contracts.
 
 ## Limitations
 
-**The weakest rule is `unchecked-arithmetic`.** 64% precision across 59
-findings, with 21 false positives, all from the same syntactic limit: a `u32`
-counter and an `i128` balance are indistinguishable when the type is a struct
-field the rule cannot resolve. It was 98% on the previous, narrower corpus.
-Adding production code did not make the rule worse; it revealed what the rule
-was already doing. Until the inference improves, the honest description is "it
-reports arithmetic it cannot type", and that description belongs in the rule's
-documentation and in any release notes.
+**The weakest rule is `missing-auth`.** 75% precision over the 24 findings that
+could be decided: six false positives, of which four are one-shot guards
+written in a shape the rule does not recognise and two are mock contracts. It
+is also the only rule that reports at `error`, so its mistakes fail builds.
+`unchecked-arithmetic` held this place at 64% until it learned to read struct
+fields and helper return types.
 
 **The weakest signal is `contractmeta-missing`.** 100% precision, 149 of 161
 contract-declaring files reported — 93%. It is factually right and practically
@@ -685,7 +679,7 @@ real token arithmetic. A rule that is quiet here is not proven quiet on a large
 confidential-token or RWA codebase; the OZ packages contain some, but the corpus
 does not isolate them.
 
-**One reviewer classified all 343 findings.** The verdicts are checked into the
+**One reviewer classified all 324 findings.** The verdicts are checked into the
 repository precisely so they can be argued with. There is no second opinion in
 this repository.
 
