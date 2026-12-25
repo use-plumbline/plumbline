@@ -86,8 +86,9 @@ func (UncheckedArithmetic) Meta() rule.Meta {
 
 func (UncheckedArithmetic) Check(c *rule.Context) []rule.Finding {
 	var out []rule.Finding
+	types := readLocalTypes(c.Root)
 	for _, fn := range c.ContractFns() {
-		scope := fnScope(fn)
+		scope := fnScope(fn, types)
 		fn.Body.Walk(func(n rule.Node) bool {
 			switch n.Kind() {
 			case "binary_expression", "compound_assignment_expr":
@@ -116,15 +117,24 @@ func (UncheckedArithmetic) Check(c *rule.Context) []rule.Finding {
 	return out
 }
 
-// fnScope maps the identifiers in scope for a function to what is known about
-// their integer width.
+// scope is what is known about the names in a function: the integer width of
+// each, and the written type of those whose type the file states. The types
+// are what let `proposal.votes` resolve through `proposal`.
+type scope struct {
+	widths map[string]intWidth
+	vars   map[string]string
+	types  localTypes
+}
+
+// fnScope builds the scope of a function.
 //
 // It reads parameter types, then walks let bindings in source order so that a
 // binding can be resolved from ones declared above it. Shadowing in nested
 // blocks is not modelled; a shadowed name takes the width of its last binding,
-// which errs toward reporting.
-func fnScope(fn rule.ContractFn) map[string]intWidth {
-	scope := map[string]intWidth{}
+// which errs toward reporting. Types are stricter: a name bound to two
+// different types has none.
+func fnScope(fn rule.ContractFn, types localTypes) scope {
+	s := scope{widths: map[string]intWidth{}, vars: map[string]string{}, types: types}
 
 	if params, ok := fn.Node.Field("parameters"); ok {
 		for _, p := range params.Children() {
@@ -134,7 +144,8 @@ func fnScope(fn rule.ContractFn) map[string]intWidth {
 			name, hasName := p.Field("pattern")
 			typ, hasType := p.Field("type")
 			if hasName && hasType && name.Kind() == "identifier" {
-				scope[name.Text()] = typeWidth(typ.Text())
+				s.widths[name.Text()] = typeWidth(typ.Text())
+				setType(s.vars, name.Text(), typ.Text())
 			}
 		}
 	}
@@ -152,21 +163,23 @@ func fnScope(fn rule.ContractFn) map[string]intWidth {
 			continue
 		}
 		if typ, ok := l.Field("type"); ok {
-			scope[name.Text()] = typeWidth(typ.Text())
+			s.widths[name.Text()] = typeWidth(typ.Text())
+			setType(s.vars, name.Text(), typ.Text())
 			continue
 		}
 		if value, ok := l.Field("value"); ok {
-			scope[name.Text()] = exprWidth(value, scope)
+			s.widths[name.Text()] = exprWidth(value, s)
+			setType(s.vars, name.Text(), types.typeOf(value, s.vars))
 		}
 	}
-	return scope
+	return s
 }
 
 // exprWidth works out what is known about the integer width of an expression.
-func exprWidth(n rule.Node, scope map[string]intWidth) intWidth {
+func exprWidth(n rule.Node, s scope) intWidth {
 	switch n.Kind() {
 	case "identifier":
-		if w, ok := scope[n.Text()]; ok {
+		if w, ok := s.widths[n.Text()]; ok {
 			return w
 		}
 		return widthUnknown
@@ -180,7 +193,7 @@ func exprWidth(n rule.Node, scope map[string]intWidth) intWidth {
 		if !hasLeft || !hasRight {
 			return widthUnknown
 		}
-		return maxWidth(exprWidth(left, scope), exprWidth(right, scope))
+		return maxWidth(exprWidth(left, s), exprWidth(right, s))
 
 	case "type_cast_expression":
 		if typ, ok := n.Field("type"); ok {
@@ -190,7 +203,7 @@ func exprWidth(n rule.Node, scope map[string]intWidth) intWidth {
 
 	case "parenthesized_expression", "unary_expression", "reference_expression":
 		if inner, ok := n.Child(0); ok {
-			return exprWidth(inner, scope)
+			return exprWidth(inner, s)
 		}
 		return widthUnknown
 
@@ -198,11 +211,11 @@ func exprWidth(n rule.Node, scope map[string]intWidth) intWidth {
 		if call, ok := rule.AsMethodCall(n); ok && narrowMethods[call.Name] {
 			return widthNarrow
 		}
-		return widthUnknown
 	}
-	// Field accesses, indexes, macros and every other call are opaque
-	// without type resolution, so they stay unknown.
-	return widthUnknown
+	// What is left — field accesses, helper calls, `?` — has a width only if
+	// this file declares the type it comes from. Anything declared elsewhere,
+	// and every index and macro, stays unknown and is therefore reported.
+	return typeWidth(s.types.typeOf(n, s.vars))
 }
 
 // typeWidth classifies a written-out type.

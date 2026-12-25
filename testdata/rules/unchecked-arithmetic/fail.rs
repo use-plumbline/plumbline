@@ -8,6 +8,31 @@ pub enum DataKey {
     Balance(Address),
 }
 
+#[contracttype]
+#[derive(Clone)]
+pub struct Channel {
+    pub allowance: i128,
+    pub withdrawn: i128,
+    pub nonce: u32,
+}
+
+/// Two variants of one struct that disagree about a field's type.
+#[cfg(feature = "wide")]
+pub struct Totals {
+    pub supply: i128,
+}
+#[cfg(not(feature = "wide"))]
+pub struct Totals {
+    pub supply: u32,
+}
+
+mod counters {
+    /// Not what `outstanding` means in the contract below.
+    pub fn outstanding() -> u32 {
+        1
+    }
+}
+
 #[contract]
 pub struct Vault;
 
@@ -65,5 +90,43 @@ impl Vault {
 
     fn weight(_env: &Env, _who: Address) -> i128 {
         1
+    }
+
+    /// Resolving a struct field must not silence it: these two are balances.
+    pub fn remaining(env: Env) -> i128 {
+        let channel = Self::channel(env);
+        channel.allowance - channel.withdrawn //~ unchecked-arithmetic
+    }
+
+    /// The return type of a local helper says i128.
+    pub fn double_rate(env: Env) -> i128 {
+        Self::rate(&env) * 2 //~ unchecked-arithmetic
+    }
+
+    /// `supply` is declared twice with different types, so it stays unknown.
+    pub fn grow(totals: Totals) {
+        let _ = totals.supply + 1; //~ unchecked-arithmetic
+    }
+
+    /// `Ledger` is not declared in this file, so its fields are unknown.
+    pub fn imported(ledger: other::Ledger) {
+        let _ = ledger.nonce + 1; //~ unchecked-arithmetic
+    }
+
+    /// Another module's function shares a name with nothing in scope here.
+    pub fn qualified(_env: Env) {
+        let _ = other::rate() + 1; //~ unchecked-arithmetic
+        let _ = outstanding() + 1; //~ unchecked-arithmetic
+    }
+
+    /// `state` is two things in one function, so its fields are unknown.
+    pub fn rebound(env: Env, state: other::Ledger) {
+        let _ = state.nonce + 1; //~ unchecked-arithmetic
+        let state = Self::channel(env);
+        let _ = state.nonce;
+    }
+
+    fn channel(env: Env) -> Channel {
+        env.storage().instance().get(&0u32).unwrap()
     }
 }
