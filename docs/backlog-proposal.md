@@ -13,8 +13,8 @@ Current per-rule numbers are in [`docs/corpus-run.md`](corpus-run.md), and are n
 
 Left out on purpose, because the repository already answers them:
 
-- `u32` struct fields in `unchecked-arithmetic`: [spike 001](spikes/001-unchecked-arithmetic-precision.md), done on its
-  own branch.
+- `u32` struct fields in `unchecked-arithmetic`: [spike 001](spikes/001-unchecked-arithmetic-precision.md), done in
+  pull request 36.
 - The `u32` accumulator in `alloc`: already issue #33.
 - A product of two constants: spike 001 says it is not worth the machinery.
 - A TTL extension in another crate: [spike 002](spikes/002-cross-module-ttl.md) and [`docs/non-goals.md`](non-goals.md).
