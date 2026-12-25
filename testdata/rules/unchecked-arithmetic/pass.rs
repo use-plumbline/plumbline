@@ -23,6 +23,13 @@ pub struct Config {
     pub epoch_length: u32,
 }
 
+#[contracttype]
+#[derive(Clone)]
+pub struct Proposal {
+    pub votes: u32,
+    pub quorum_percent: Option<u32>,
+}
+
 #[contract]
 pub struct Vault;
 
@@ -90,4 +97,36 @@ impl Vault {
         let _ = env;
         entries.len() + 1
     }
+
+    /// The struct is declared in this file, so `proposal.votes` is known to be
+    /// a u32 vote count, through the helper that loads it and its `?`.
+    pub fn vote(env: Env) -> Result<u32, Error> {
+        let mut proposal = Self::load(env.clone())?;
+        proposal.votes += 1;
+        let votes = proposal.votes;
+        let percent = proposal.quorum_percent.clone().unwrap();
+        env.storage().instance().set(&DataKey::Calls, &proposal);
+        Ok(votes * 100 - votes * percent)
+    }
+
+    /// The same without a binding in between.
+    pub fn previous(env: Env) -> Result<u32, Error> {
+        Ok(Self::load(env)?.votes - 1)
+    }
+
+    /// A free function beside the contract states its return type too.
+    pub fn next_id(env: Env) -> u32 {
+        stored_calls(&env) + 1
+    }
+
+    fn load(env: Env) -> Result<Proposal, Error> {
+        env.storage()
+            .instance()
+            .get(&DataKey::Calls)
+            .ok_or(Error::Overflow)
+    }
+}
+
+fn stored_calls(env: &Env) -> u32 {
+    env.storage().instance().get(&DataKey::Calls).unwrap_or(0)
 }

@@ -59,7 +59,7 @@ set up so those contributions are not held up.
 Two of those are worth calling out because the obvious guess is wrong:
 
 - **`corpus/classification.tsv`** is open on purpose. It holds one reviewer's
-  hand verdict on all 343 corpus findings, and there is no second opinion in
+  hand verdict on all 324 corpus findings, and there is no second opinion in
   the repository. The verdicts are checked in precisely so they can be argued
   with, and `make corpus-classify` catches an inconsistent one anyway.
 - **`internal/report/`** is split. `json.go` defines a documented output
