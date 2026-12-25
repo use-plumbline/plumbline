@@ -105,5 +105,5 @@ in the issue with a reason each.
 
 ## Maintainer decisions, not contributor issues
 - Which release carries the six rules. `v0.1.0` ships three; `main` has six.
-- Whether rules 1 to 3 ship as one minor release, since each narrows a rule and the release policy treats a rule
-  reporting fewer findings as a patch.
+- How the rule fixes in issues 1 to 5 and 7 are released. Each makes a rule report fewer findings, which
+  [`RELEASING.md`](../RELEASING.md) counts as a patch, but the six rules themselves need a minor release first.
