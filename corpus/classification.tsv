@@ -65,25 +65,6 @@ scout-soroban-examples	panic-in-contract	governance/mock-contract/src/lib.rs	36	
 scout-soroban-examples	panic-in-contract	multi-contract-caller/storage/src/lib.rs	20	fp	.or(Some(0)) makes the unwrap infallible; it cannot abort
 scout-soroban-examples	panic-in-contract	multisig/src/lib.rs	462	tp	
 scout-soroban-examples	panic-in-contract	vesting/src/lib.rs	136	tp	
-scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	124	fp	u32 proposal counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	177	fp	u32 vote counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	179	fp	u32 vote counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	194	fp	u32 vote counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	197	fp	u32 vote counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	205	fp	u32 vote counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	governance/governance/src/lib.rs	205	fp	u32 vote counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	governance/mock-contract/src/lib.rs	31	fp	u32 counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	161	fp	u32 proposal id, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	173	fp	u32 confirmation counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	229	fp	u32 proposal id, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	241	fp	u32 confirmation counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	284	fp	u32 transaction id, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	315	fp	u32 confirmation counter, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	380	fp	u32 proposal id, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	386	fp	u32 proposal id, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	395	fp	u32 proposal id, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	409	fp	u32 proposal id, not a token amount
-scout-soroban-examples	unchecked-arithmetic	multisig/src/lib.rs	424	fp	u32 confirmation counter, not a token amount
 scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	100	tp	
 scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	119	tp	
 scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	120	tp	

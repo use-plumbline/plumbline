@@ -21,7 +21,7 @@ scout-soroban-examples	missing-auth	10
 scout-soroban-examples	missing-reinit-guard	1
 scout-soroban-examples	missing-ttl-extension	1
 scout-soroban-examples	panic-in-contract	11
-scout-soroban-examples	unchecked-arithmetic	24
+scout-soroban-examples	unchecked-arithmetic	5
 blend-contracts-v2	files	77
 blend-contracts-v2	unparsed	0
 blend-contracts-v2	contractmeta-missing	6
