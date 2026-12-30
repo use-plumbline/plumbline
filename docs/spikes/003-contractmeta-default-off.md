@@ -29,7 +29,7 @@ where the two come apart:
 
 | Rule | Precision | Hit rate against eligible files | Useful? |
 | --- | --- | --- | --- |
-| `missing-auth` | 75% (n=24) | 26 findings / 905 files | yes |
+| `missing-auth` | 90% (n=20) | 22 findings / 905 files | yes |
 | `contractmeta-missing` | 100% (n=149) | 149 / 153 declarations | no |
 
 A user who runs Plumbline on their contract and sees one `missing-auth` finding

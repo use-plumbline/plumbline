@@ -85,6 +85,14 @@ You rarely need `exclude` for the obvious cases. Plumbline already skips
 and files named `test.rs` or `tests.rs` — see
 [what Plumbline reads](#what-plumbline-reads-without-being-told).
 
+A directory of mock contracts outside `tests/` is not skipped, because the name
+alone does not prove the code is never deployed. If yours is only used by tests,
+say so:
+
+```toml
+exclude = ["**/mocks/**"]
+```
+
 ## Pointing at a different file
 
 ```sh

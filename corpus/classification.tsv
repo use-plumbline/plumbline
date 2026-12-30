@@ -27,7 +27,6 @@ blend-contracts-v2	missing-auth	mocks/mock-pool/src/lib.rs	31	fp	mock contract, 
 blend-contracts-v2	missing-auth	mocks/moderc3156/src/lib.rs	15	fp	mock contract, deployed only by tests
 blend-contracts-v2	unchecked-arithmetic	backstop/src/contract.rs	190	tp	
 blend-contracts-v2	unchecked-arithmetic	backstop/src/contract.rs	192	tp	
-blend-contracts-v2	unchecked-arithmetic	backstop/src/contract.rs	192	fp	multiplication of two compile-time constants; cannot overflow at run time
 kale-sc	contractmeta-missing	contracts/kale-sc/src/lib.rs	27	tp	
 scout-soroban-examples	contractmeta-missing	amm/cpamm/src/lib.rs	11	tp	
 scout-soroban-examples	contractmeta-missing	amm/csamm/src/lib.rs	11	tp	
@@ -42,14 +41,10 @@ scout-soroban-examples	contractmeta-missing	multi-contract-caller/subber/src/lib
 scout-soroban-examples	contractmeta-missing	multisig/src/lib.rs	97	tp	
 scout-soroban-examples	contractmeta-missing	payment-channel/src/lib.rs	38	tp	
 scout-soroban-examples	contractmeta-missing	vesting/src/lib.rs	5	tp	
-scout-soroban-examples	missing-auth	amm/src/lib.rs	83	fp	one-shot guard uses !get(..).is_none(), which missing-auth does not recognise
-scout-soroban-examples	missing-auth	governance/governance/src/lib.rs	70	fp	one-shot guard is helper().is_ok(), which missing-auth does not follow
 scout-soroban-examples	missing-auth	governance/governance/src/lib.rs	110	tp	
 scout-soroban-examples	missing-auth	governance/mock-contract/src/lib.rs	19	tp	
-scout-soroban-examples	missing-auth	multi-contract-caller/caller/src/lib.rs	72	fp	one-shot guard uses !get(..).is_none(), which missing-auth does not recognise
 scout-soroban-examples	missing-auth	multi-contract-caller/caller/src/lib.rs	79	tp	
 scout-soroban-examples	missing-auth	multi-contract-caller/storage/src/lib.rs	22	tp	
-scout-soroban-examples	missing-auth	multisig/src/lib.rs	102	fp	one-shot guard is helper().is_ok(), which missing-auth does not follow
 scout-soroban-examples	missing-auth	multisig/src/lib.rs	331	undecidable	execution is gated on confirmations gathered by earlier authorized calls; the rule cannot see that delegation
 scout-soroban-examples	missing-auth	vesting/src/lib.rs	56	tp	
 scout-soroban-examples	missing-reinit-guard	governance/mock-contract/src/lib.rs	19	tp	
@@ -62,7 +57,6 @@ scout-soroban-examples	panic-in-contract	governance/governance/src/lib.rs	203	tp
 scout-soroban-examples	panic-in-contract	governance/governance/src/lib.rs	229	tp	
 scout-soroban-examples	panic-in-contract	governance/governance/src/lib.rs	244	tp	
 scout-soroban-examples	panic-in-contract	governance/mock-contract/src/lib.rs	36	tp	
-scout-soroban-examples	panic-in-contract	multi-contract-caller/storage/src/lib.rs	20	fp	.or(Some(0)) makes the unwrap infallible; it cannot abort
 scout-soroban-examples	panic-in-contract	multisig/src/lib.rs	462	tp	
 scout-soroban-examples	panic-in-contract	vesting/src/lib.rs	136	tp	
 scout-soroban-examples	unchecked-arithmetic	payment-channel/src/lib.rs	100	tp	
@@ -185,7 +179,6 @@ soroban-examples	panic-in-contract	token/src/contract.rs	39	tp
 soroban-examples	panic-in-contract	upgradeable_contract/new_contract/src/lib.rs	27	tp	
 soroban-examples	panic-in-contract	upgradeable_contract/new_contract/src/lib.rs	43	tp	
 soroban-examples	panic-in-contract	upgradeable_contract/old_contract/src/lib.rs	25	tp	
-soroban-examples	unchecked-arithmetic	alloc/src/lib.rs	18	fp	u32 accumulator inferred from the return type, not a token amount
 soroban-examples	unchecked-arithmetic	eth_abi/src/lib.rs	41	tp	
 soroban-examples	unchecked-arithmetic	fuzzing/src/lib.rs	133	tp	
 soroban-examples	unchecked-arithmetic	liquidity_pool/src/lib.rs	202	tp	

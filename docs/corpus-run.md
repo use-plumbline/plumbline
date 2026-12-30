@@ -55,6 +55,17 @@ them are never compiled into a deployed wasm. "Not analysed" counts files the
 parser rejected. **It is zero, and it is in the CI baseline** — a file nobody
 parsed is not a file the rules cleared, and the difference used to be invisible.
 
+**The tables below were re-measured on 2026-12-30**, on the same pins, after
+three rule changes that removed seven false positives. The only rows that moved
+are the seven described under [`missing-auth`](#missing-auth--22-findings-18-true-positives),
+[`unchecked-arithmetic`](#unchecked-arithmetic--38-findings-all-true-positives) and
+[`panic-in-contract`](#panic-in-contract--89-findings-all-true-positives).
+
+**Read the precision figures with that in mind.** The rules were corrected
+against these twelve repositories and then measured on the same twelve, so
+100% here means "every mistake found on this code has been fixed". It does not
+estimate how often the rules are wrong on code nobody has pointed them at yet.
+
 The three controls are the point of the expansion. A rule that is quiet only on
 code written to be a teaching example has not been tested; a rule that is quiet
 on Script3's governor, a production farming contract and Litemint's contracts
@@ -112,12 +123,12 @@ Reference repositories first, then production, then the three controls.
 | Rule | Severity | examples | OZ | scout | blend | soroswap | axelar | xycloans | priv-pay | trustless | governor | KALE | litemint | **Total** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `contractmeta-missing` | note | 41 | 50 | 13 | 6 | 5 | 14 | 4 | 11 | 1 | 3 | 1 | 0 | **149** |
-| `missing-auth` | error | 9 | 4 | 10 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **26** |
+| `missing-auth` | error | 9 | 4 | 6 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **22** |
 | `missing-reinit-guard` | warning | 1 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | **4** |
 | `missing-ttl-extension` | warning | 7 | 3 | 1 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | **15** |
-| `panic-in-contract` | warning | 57 | 17 | 11 | 0 | 2 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | **90** |
-| `unchecked-arithmetic` | warning | 29 | 2 | 5 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **40** |
-| **Total** | | **144** | **76** | **41** | **11** | **7** | **14** | **9** | **17** | **1** | **3** | **1** | **0** | **324** |
+| `panic-in-contract` | warning | 57 | 17 | 10 | 0 | 2 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | **89** |
+| `unchecked-arithmetic` | warning | 28 | 2 | 5 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **38** |
+| **Total** | | **143** | **76** | **36** | **10** | **7** | **14** | **9** | **17** | **1** | **3** | **1** | **0** | **317** |
 
 This table is printed by `./corpus/classify.sh`, which reads the same summary
 the counts come from, so it can be diffed against the tool rather than trusted.
@@ -139,7 +150,7 @@ six rules look for, which is a much smaller claim.
 
 **Every finding in the table above was read against its source line.** There is
 no sampling this run. The verdict for each one is in
-[`corpus/classification.tsv`](../corpus/classification.tsv): 324 rows, one per
+[`corpus/classification.tsv`](../corpus/classification.tsv): 317 rows, one per
 finding, with the repository, rule, file, line and a note for anything that is
 not a true positive.
 
@@ -166,11 +177,11 @@ counts from one corpus, not confidence intervals, and they should be read as
 | Rule | Findings | True positive | False positive | Undecidable | Precision | Read |
 | --- | --- | --- | --- | --- | --- | --- |
 | `contractmeta-missing` | 149 | 149 | 0 | 0 | 100% (n=149) | 149 / 149 |
-| `missing-auth` | 26 | 18 | 6 | 2 | 75% (n=24) | 26 / 26 |
+| `missing-auth` | 22 | 18 | 2 | 2 | 90% (n=20) | 22 / 22 |
 | `missing-reinit-guard` | 4 | 4 | 0 | 0 | 100% (n=4) | 4 / 4 |
 | `missing-ttl-extension` | 15 | 14 | 1 | 0 | 93% (n=15) | 15 / 15 |
-| `panic-in-contract` | 90 | 89 | 1 | 0 | 99% (n=90) | 90 / 90 |
-| `unchecked-arithmetic` | 40 | 38 | 2 | 0 | 95% (n=40) | 40 / 40 |
+| `panic-in-contract` | 89 | 89 | 0 | 0 | 100% (n=89) | 89 / 89 |
+| `unchecked-arithmetic` | 38 | 38 | 0 | 0 | 100% (n=38) | 38 / 38 |
 
 `n` is the denominator precision was computed over: true positives plus false
 positives, excluding undecidable. "Read" is how many of the rule's findings
@@ -186,14 +197,14 @@ Precision measures whether a claim is true, not whether it is worth making.
 
 ---
 
-## `missing-auth` — 26 findings, 18 true positives
+## `missing-auth` — 22 findings, 18 true positives
 
 | | |
 | --- | --- |
 | True positive | 18 |
-| False positive | 6 |
+| False positive | 2 |
 | Undecidable | 2 |
-| Precision | 75.0% |
+| Precision | 90% (n=20) |
 
 Every finding is a contract entry point that writes storage and calls no
 `require_auth` on any path. Nine are teaching examples in `soroban-examples`
@@ -245,37 +256,46 @@ checked, but nothing proves the caller controls the `caller` argument),
 `xycloans/examples/simple/init` — are entry points that write storage with no
 `require_auth` on any path.
 
-### The six false positives
+### The two false positives
 
-They are one class, and it is a rule defect rather than a disagreement about
-policy.
+Both are in `blend-contracts-v2/mocks/` — `mock-pool` and `moderc3156`. They are
+test scaffolding, not deployable code, and the engine's exclusions (`tests/`,
+`test/`, `test.rs`, `tests.rs`) do not cover a workspace member called `mocks`.
+This is the same class as the 44 findings from v0.1.0, in a directory layout the
+first fix did not anticipate. They are classified as false positives rather than
+solved here; widening discovery to skip every directory named `mocks` would be
+speculation about other repositories' layouts. A project that has one can
+[exclude it](configuration.md#exclude).
 
-**One-shot initialisers written in a shape `missing-auth` does not recognise.**
-The rule exempts a guarded initialiser, but it only accepts the `has(&key)`
-form. Four contracts use the same intent expressed another way, and are
-reported:
+### The four that were fixed
 
-| Finding | Guard the rule did not see |
+Until 2026-12-30 there were six. The other four were one-shot initialisers,
+which this rule exempts, guarded in a shape it did not recognise:
+
+| Finding | Guard |
 | --- | --- |
 | `scout/amm/src/lib.rs:83` | `if !get(..).is_none() { return Err(AlreadyInitialized) }` |
 | `scout/multi-contract-caller/caller/src/lib.rs:72` | the same negated-`is_none` shape |
-| `scout/governance/governance/src/lib.rs:70` | `Self::get_state(env).is_ok()` |
-| `scout/multisig/src/lib.rs:102` | `Self::get_multisig_state(env).is_ok()` |
+| `scout/governance/governance/src/lib.rs:70` | `Self::get_state(env).is_ok()`, through a local |
+| `scout/multisig/src/lib.rs:102` | `Self::get_multisig_state(env).is_ok()`, through a local |
 
-`missing-reinit-guard` recognises all four; `missing-auth` does not. **Two rules
-disagreeing about the same initialiser is a defect in one of them**, and the
-corpus is what made it visible. It also means the previous run counted
-`caller/init` as a true positive when the rule's own documented exemption says
-it should have been silent. The old number was wrong; this one replaces it.
+`missing-reinit-guard` recognised all four and `missing-auth` did not. **Two
+rules disagreeing about the same initialiser is a defect in one of them**, and
+the corpus is what made it visible.
 
-**Mock contracts outside the test directories.** Two findings are in
-`blend-contracts-v2/mocks/` — `mock-pool` and `moderc3156`. They are test
-scaffolding, not deployable code, and the engine's exclusions (`tests/`,
-`test/`, `test.rs`, `tests.rs`) do not cover a workspace member called `mocks`.
-This is the same class as the 44 findings from v0.1.0, in a directory layout the
-first fix did not anticipate. Classified as false positives rather than solved
-here; widening discovery to skip every directory named `mocks` would be
-speculation about other repositories' layouts.
+`missing-auth` does not simply share the other rule's check. That one only looks
+at functions named like an initialiser, while this one looks at every entry
+point, where "read something, return early" is ordinary code. So the read counts
+only if the function also sets the key it read, nothing in the file removes that
+key, and the key does not come from an argument. Each condition has a case in
+[`fail.rs`](../testdata/rules/missing-auth/fail.rs) that must still be reported.
+
+**The older `has(&key)` form does not have those conditions.** It exempts
+`soroban-examples/merkle_distribution`'s `claim`, whose key is a caller-supplied
+index: once per index, not once. That contract checks a Merkle proof, so the
+question is the same undecidable one as `merkle-voting` below, but the rule
+currently answers it by saying nothing. Applying the new conditions to `has`
+would report that one extra finding on this corpus and change nothing else.
 
 ### The two the rule cannot decide
 
@@ -481,13 +501,13 @@ fixed and demonstrated by fixture, not a measured improvement to these numbers.
 
 ---
 
-## `unchecked-arithmetic` — 40 findings, 38 true positives
+## `unchecked-arithmetic` — 38 findings, all true positives
 
 | | |
 | --- | --- |
 | True positive | 38 |
-| False positive | 2 |
-| Precision | **95% (n=40)** |
+| False positive | 0 |
+| Precision | 100% (n=38) |
 
 Until 2026-12-25 this was the weakest rule in the corpus: 59 findings, 21 of
 them false, 64%. The rule reports an operand it cannot type, and it could not
@@ -499,13 +519,14 @@ declarations in the same file, which is what
 | | Findings | TP | FP | Precision |
 | --- | --- | --- | --- | --- |
 | Before | 59 | 38 | 21 | 64% (n=59) |
-| After | 40 | 38 | 2 | 95% (n=40) |
+| After, 2026-12-25 | 40 | 38 | 2 | 95% (n=40) |
+| After, 2026-12-30 | 38 | 38 | 0 | 100% (n=38) |
 
-Nineteen findings went away. All nineteen had been classified as false
+Nineteen findings went away in the first change. All nineteen had been classified as false
 positives, no true positive was lost, and nothing new was reported. They were
 in one repository, `scout-soroban-examples`: seven in `governance`, one in its
-`mock-contract` and eleven in `multisig`. So this is a measured gain on one
-team's code, not evidence of 95% on yours.
+`mock-contract` and eleven in `multisig`. So that was a measured gain on one
+team's code, not evidence of the same precision on yours.
 
 Twenty-five of the thirty-eight true positives are in
 `soroban-examples/liquidity_pool` — reserve and share arithmetic on `i128`,
@@ -515,18 +536,21 @@ Blend's backstop. `eth_abi` is a true positive of a different shape:
 `input.b + input.c` on Solidity `uint256`, decoded through `alloy`, which
 overflows the same way.
 
-### The 2 false positives
+### The two that were fixed last
 
-**One is a `u32` accumulator.** `soroban-examples/alloc/src/lib.rs:18` reports
-`sum += i` inside `pub fn sum(_env: Env, count: u32) -> u32`, where Rust infers
-`u32` from the function's own return type. Issue #33 tracks it.
+**A `u32` accumulator.** `soroban-examples/alloc/src/lib.rs:18` has `sum += i`
+inside `pub fn sum(_env: Env, count: u32) -> u32`. Nothing about the local says
+`u32` except the function returning it, so the rule now reads a returned local's
+type from the signature ([issue #33](https://github.com/use-plumbline/plumbline/issues/33)).
+A function returning `i128` makes its local wide, and it is still reported. The
+25 `liquidity_pool` findings did not move.
 
-**One is a compile-time constant.** `blend-contracts-v2/backstop/src/contract.rs:192`
-reports `50_000_000 * SCALAR_7`, which is a multiplication of two `const i128`
-values. Overflow there would be a compile error, not a silently wrapped
-balance. The finding beside it on the same line,
-`drop_total + MAX_BACKFILLED_EMISSIONS`, is a true positive: `drop_total` is
-runtime data.
+**A compile-time constant.** `blend-contracts-v2/backstop/src/contract.rs:192`
+has `50_000_000 * SCALAR_7`, a product of two constants, where overflow is a
+compile error rather than a silently wrapped balance. The finding beside it on
+the same line, `drop_total + MAX_BACKFILLED_EMISSIONS`, is a true positive and
+is still reported: `drop_total` is run-time data. A constant is recognised by
+its `SCREAMING_CASE` name, because its declaration is usually in another file.
 
 What the rule still cannot type, it still reports: a struct or helper declared
 in another file, a name declared twice with different types, and anything that
@@ -534,13 +558,13 @@ comes out of a macro.
 
 ---
 
-## `panic-in-contract` — 90 findings, 89 true positives
+## `panic-in-contract` — 89 findings, all true positives
 
 | | |
 | --- | --- |
-| True positive | 87 |
-| False positive | 1 |
-| Precision | 98.9% |
+| True positive | 89 |
+| False positive | 0 |
+| Precision | 100% (n=89) |
 
 Every reported line was read this run, not sampled. The verdict turns on one
 question: can the reported expression abort? If yes, the rule's claim is
@@ -548,12 +572,12 @@ correct. Panics on invariant checks, constructor-set storage and user input are
 all true positives by that test, and by the rule's own fixture, which marks
 `get(&Admin).expect("not initialized")` in a getter as a finding.
 
-**The one false positive** is
-`soroban-examples/multi-contract-caller/storage/src/lib.rs:20`:
+**There was one false positive**, fixed on 2026-12-30:
+`scout-soroban-examples/multi-contract-caller/storage/src/lib.rs:20`,
 `get(&DataKey::Data).or(Some(0_i64)).unwrap()`. The `.or(Some(0))` makes the
-`unwrap` infallible; it can never abort. The rule matches the method name and
-does not see what it is called on. This is the same kind of syntactic limit as
-the arithmetic rule's, in a much rarer shape.
+`unwrap` infallible. The rule now skips an `unwrap` or `expect` directly on
+`.or(Some(..))` or `.or(Ok(..))`, and still reports `.or(fallback)`, which can
+be absent.
 
 Two things are worth stating plainly about this rule:
 
@@ -561,7 +585,7 @@ Two things are worth stating plainly about this rule:
   constructor-established invariant is idiomatic; returning a typed error from
   a path that cannot be reached from user input is not obviously better. The
   rule's `Why` argues that clients cannot match an opaque host error, which is
-  true. But 90 findings — 28% of everything Plumbline says — is a lot of
+  true. But 89 findings — 28% of everything Plumbline says — is a lot of
   annotations for a rule arguing about error shape.
 - **It does not follow calls into helpers.** The fixture says so. A panic inside
   a helper called from an entry point is invisible, so the count is a floor.
@@ -596,8 +620,8 @@ That leaves 153 real contract declarations:
 - **The other 149 are reported.** Every finding is factually correct: the
   metadata really is absent.
 
-So this is not a false positive in the sense the two remaining arithmetic findings
-are — the rule is not wrong about the code. The problem is that 149 of 153 is
+So this is not a false positive in the sense the two mock contracts are — the
+rule is not wrong about the code. The problem is that 149 of 153 is
 not a defect rate, it is a rule disagreeing with the ecosystem's convention. One
 of the three controls, Litemint, is the only repository that authors metadata
 everywhere, which is exactly why it is in the corpus.
@@ -618,12 +642,10 @@ thing that caught the rate was pointing it at real contracts.
 
 ## Limitations
 
-**The weakest rule is `missing-auth`.** 75% precision over the 24 findings that
-could be decided: six false positives, of which four are one-shot guards
-written in a shape the rule does not recognise and two are mock contracts. It
-is also the only rule that reports at `error`, so its mistakes fail builds.
-`unchecked-arithmetic` held this place at 64% until it learned to read struct
-fields and helper return types.
+**The weakest rule is `missing-auth`.** 90% precision over the 20 findings that
+could be decided; both false positives are mock contracts. It is also the only
+rule that reports at `error`, so its mistakes fail builds. It stood at 75% until
+it learned to recognise one-shot guards written as a read.
 
 **The weakest signal is `contractmeta-missing`.** 100% precision, 149 of 161
 contract-declaring files reported — 93%. It is factually right and practically
@@ -647,17 +669,17 @@ directories. Widening it is a decision about other people's layouts, not an
 obvious fix.
 
 **Helper-following is one frame deep and only within a file.**
-`missing-auth` follows same-file calls up to four frames but its one-shot
-initializer exemption does not follow a helper at all (four false positives);
-`missing-reinit-guard` follows one frame. A guard or an authorization check whose
+`missing-auth` follows same-file calls up to four frames when it looks for an
+authorization check; its one-shot exemption and `missing-reinit-guard` both
+follow one. A guard or an authorization check whose
 storage read sits two or more hops away, or in another module, is not seen. Both
 rules have been wrong in exactly this way before, and both times the corpus is
 what found it.
 
 **The analysis is syntactic and single-file.** Plumbline sees names and shapes,
-not resolved types, and reads one file at a time. `alloc/sum`, the twenty `u32`
-counters and the constant expression above are false positives purely because of
-that. A rule cannot follow a helper into another module, and `missing-auth`
+not resolved types, and reads one file at a time. Every arithmetic false
+positive this corpus has produced came from that, and each was fixed by reading
+one more declaration in the same file, not by resolving types. A rule cannot follow a helper into another module, and `missing-auth`
 cannot see authorization performed by a mechanism it does not have a name for —
 the Merkle-proof case is the example in this corpus.
 
@@ -669,7 +691,7 @@ positive above, and it is the clearest evidence in this document that
 single-file analysis has a price: the write and its extension were adjacent
 lines.
 
-**`panic-in-contract` is a style rule with 90 findings and no helper
+**`panic-in-contract` is a style rule with 89 findings and no helper
 following.** A clean run says nothing about panics inside helpers, and the
 finding count is a floor.
 
@@ -679,7 +701,7 @@ real token arithmetic. A rule that is quiet here is not proven quiet on a large
 confidential-token or RWA codebase; the OZ packages contain some, but the corpus
 does not isolate them.
 
-**One reviewer classified all 324 findings.** The verdicts are checked into the
+**One reviewer classified all 317 findings.** The verdicts are checked into the
 repository precisely so they can be argued with. There is no second opinion in
 this repository.
 
@@ -847,10 +869,10 @@ negated guard and must still be reported.
 This exemption is deliberately over-broad and is a known false *negative*: it
 matches the guard anywhere in the body, so a function that guards a one-shot key
 and separately needs authorization is not reported. Recorded in the v0.1.0
-release notes rather than discovered later. **This run found the opposite defect
-in the same function**: four initializers are guarded in shapes the exemption
-does not match, so they are reported. See
-[the six false positives](#the-six-false-positives).
+release notes rather than discovered later. **This corpus found the opposite defect
+in the same function**: four initializers were guarded in shapes the exemption
+did not match, so they were reported until 2026-12-30. See
+[the four that were fixed](#the-four-that-were-fixed).
 
 ### 4. Ledger arithmetic read as token arithmetic — 5 findings
 
