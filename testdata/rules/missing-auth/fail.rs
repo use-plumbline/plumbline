@@ -1,7 +1,7 @@
 #![no_std]
 //! Every entry point marked below writes storage with no authorization check
 //! on any path through it, so anyone can call it.
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env};
+use soroban_sdk::{contract, contracterror, contractimpl, contracttype, Address, Env};
 
 #[contracttype]
 #[derive(Clone)]
@@ -9,6 +9,16 @@ pub enum DataKey {
     Admin,
     Paused,
     Balance(Address),
+    Claimed(Address),
+    Locked,
+    Season,
+}
+
+#[contracterror]
+#[derive(Copy, Clone)]
+#[repr(u32)]
+pub enum Error {
+    Refused = 1,
 }
 
 #[contract]
@@ -69,4 +79,64 @@ impl Vault {
     pub fn set_fee(env: Env, fee: i128) { //~ missing-auth
         env.storage().instance().set(&DataKey::Paused, &fee);
     }
+
+    /// An early exit on a stored value is not a one-shot check when the
+    /// function never sets that value: this runs whenever the lock is clear.
+    pub fn sweep(env: Env, to: Address) -> Result<(), Error> { //~ missing-auth
+        if env.storage().instance().get::<_, bool>(&DataKey::Locked).is_some() {
+            return Err(Error::Refused);
+        }
+        env.storage().instance().set(&DataKey::Admin, &to);
+        Ok(())
+    }
+
+    /// Once per user is not once: the caller picks the user.
+    pub fn claim(env: Env, user: Address) -> Result<(), Error> { //~ missing-auth
+        let key = DataKey::Claimed(user);
+        if env.storage().persistent().get::<_, bool>(&key).is_some() {
+            return Err(Error::Refused);
+        }
+        env.storage().persistent().set(&key, &true);
+        Ok(())
+    }
+
+    /// Sets the key it checks, but `end_season` clears it, so this can run
+    /// again and again.
+    pub fn start_season(env: Env, prize: i128) -> Result<(), Error> { //~ missing-auth
+        if env.storage().instance().get::<_, i128>(&DataKey::Season).is_some() {
+            return Err(Error::Refused);
+        }
+        env.storage().instance().set(&DataKey::Season, &prize);
+        Ok(())
+    }
+
+    pub fn end_season(env: Env) { //~ missing-auth
+        env.storage().instance().remove(&DataKey::Season);
+    }
+
+    /// Both this function and `is_locked` call their key `key`. They are
+    /// different keys, so nothing here stops a second call.
+    pub fn set_fee_once(env: Env, fee: i128) -> Result<(), Error> { //~ missing-auth
+        if is_locked(&env).is_some() {
+            return Err(Error::Refused);
+        }
+        let key = DataKey::Paused;
+        env.storage().instance().set(&key, &fee);
+        Ok(())
+    }
+
+    /// The opposite check, written as a read: it requires the contract to be
+    /// set up already.
+    pub fn replace_admin(env: Env, admin: Address) -> Result<(), Error> { //~ missing-auth
+        if env.storage().instance().get::<_, Address>(&DataKey::Admin).is_none() {
+            return Err(Error::Refused);
+        }
+        env.storage().instance().set(&DataKey::Admin, &admin);
+        Ok(())
+    }
+}
+
+fn is_locked(env: &Env) -> Option<bool> {
+    let key = DataKey::Locked;
+    env.storage().instance().get(&key)
 }

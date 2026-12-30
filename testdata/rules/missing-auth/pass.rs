@@ -92,6 +92,39 @@ impl Vault {
         env.storage().instance().set(&DataKey::Admin, &admin);
     }
 
+    /// The guard written as a read. From scout-soroban-examples/amm, where
+    /// missing-reinit-guard accepted it and this rule reported it.
+    pub fn init_reading(env: Env, admin: Address) -> Result<(), Error> {
+        if !env
+            .storage()
+            .instance()
+            .get::<DataKey, Address>(&DataKey::Admin)
+            .is_none()
+        {
+            return Err(Error::AlreadyInitialized);
+        }
+        env.storage().instance().set(&DataKey::Admin, &admin);
+        Ok(())
+    }
+
+    /// The read behind a helper that maps absence to an error, held in a
+    /// local. From scout-soroban-examples/governance and multisig.
+    pub fn init_through_helper(env: Env, admin: Address) -> Result<(), Error> {
+        let current = Self::stored_admin(env.clone());
+        if current.is_ok() {
+            return Err(Error::AlreadyInitialized);
+        }
+        env.storage().instance().set(&DataKey::Admin, &admin);
+        Ok(())
+    }
+
+    fn stored_admin(env: Env) -> Result<Address, Error> {
+        env.storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .ok_or(Error::AlreadyInitialized)
+    }
+
     /// `#[only_owner]` expands to an ownership check and a require_auth before
     /// the body runs, so the authorization is real even though it is invisible
     /// here. Verified against docs.rs/stellar-macros 0.7.2.
