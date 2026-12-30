@@ -119,6 +119,27 @@ impl Vault {
         stored_calls(&env) + 1
     }
 
+    /// From soroban-examples/alloc: nothing here says `sum` is a u32 except
+    /// the signature of the function that returns it. A u32 loop total is not
+    /// a token amount.
+    pub fn sum(_env: Env, count: u32) -> u32 {
+        let mut v1 = alloc::vec![];
+        (0..count).for_each(|i| v1.push(i));
+
+        let mut sum = 0;
+        for i in v1 {
+            sum += i;
+        }
+
+        sum
+    }
+
+    /// From blend-contracts-v2/backstop: a product of two constants is itself
+    /// a constant, and the compiler rejects one that overflows.
+    pub fn within_cap(_env: Env, total: i128) -> bool {
+        total < 50_000_000 * SCALAR_7 && total < constants::MAX_DROP * (SCALAR_7 + 1)
+    }
+
     fn load(env: Env) -> Result<Proposal, Error> {
         env.storage()
             .instance()

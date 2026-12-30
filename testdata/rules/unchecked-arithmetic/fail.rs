@@ -126,6 +126,41 @@ impl Vault {
         let _ = state.nonce;
     }
 
+    /// The signature says the returned total is an i128, which is a reason to
+    /// report it, not to skip it.
+    pub fn total(_env: Env, amounts: Vec<i128>) -> i128 {
+        let mut total = 0;
+        for amount in amounts {
+            total += amount; //~ unchecked-arithmetic
+        }
+        total
+    }
+
+    /// Only the returned name takes the return type. `volume` does not.
+    pub fn count_trades(_env: Env, amounts: Vec<i128>) -> u32 {
+        let mut trades = 0;
+        let mut volume = 0;
+        for amount in amounts {
+            trades += 1;
+            volume += amount; //~ unchecked-arithmetic
+        }
+        trades
+    }
+
+    /// The loop variable is a second, unrelated `n`.
+    pub fn reused(_env: Env, amounts: Vec<i128>) -> u32 {
+        let n = 1;
+        for n in amounts {
+            let _ = n + other::fee(); //~ unchecked-arithmetic
+        }
+        n
+    }
+
+    /// One constant does not bound the other side.
+    pub fn scaled(_env: Env, amount: i128) -> i128 {
+        amount * SCALAR_7 //~ unchecked-arithmetic
+    }
+
     fn channel(env: Env) -> Channel {
         env.storage().instance().get(&0u32).unwrap()
     }
