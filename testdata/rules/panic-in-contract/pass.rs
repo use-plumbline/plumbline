@@ -64,4 +64,14 @@ impl Vault {
             .get(&DataKey::Balance(who))
             .unwrap_or_default()
     }
+
+    /// From scout-soroban-examples: `.or(Some(0))` is always Some, so this
+    /// unwrap cannot abort. unwrap_or(0) says the same thing more plainly.
+    pub fn stored(env: Env) -> i64 {
+        env.storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .or(Some(0_i64))
+            .unwrap()
+    }
 }

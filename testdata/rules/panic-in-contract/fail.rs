@@ -52,4 +52,23 @@ impl Vault {
             .get(&DataKey::Balance(who))
             .unwrap_or_else(|| panic!("no balance")) //~ panic-in-contract
     }
+
+    /// `fallback` may itself be None, so this can still abort.
+    pub fn balance_or(env: Env, who: Address, fallback: Option<i128>) -> i128 {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Balance(who))
+            .or(fallback)
+            .unwrap() //~ panic-in-contract
+    }
+
+    /// Some(..) further up the chain does not help once a filter follows it.
+    pub fn positive(env: Env, who: Address) -> i128 {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Balance(who))
+            .or(Some(0))
+            .filter(|b| *b > 0)
+            .unwrap() //~ panic-in-contract
+    }
 }
