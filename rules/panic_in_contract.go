@@ -60,9 +60,30 @@ func panicFinding(n rule.Node, fnName string) (rule.Finding, bool) {
 		}
 		return rule.Finding{}, false
 	}
-	if call, ok := rule.AsMethodCall(n); ok && panicMethods[call.Name] {
+	if call, ok := rule.AsMethodCall(n); ok && panicMethods[call.Name] && !alwaysPresent(call.Recv) {
 		return rule.At(call.Field, "%s calls %s(), which aborts with an opaque host "+
 			"error when the value is absent", fnName, call.Name), true
 	}
 	return rule.Finding{}, false
+}
+
+// alwaysPresent reports whether recv cannot be absent, which makes unwrap or
+// expect on it unable to abort: `x.or(Some(v))` is Some whatever x is, and
+// `x.or(Ok(v))` is Ok. The replacement has to be written out as Some or Ok;
+// `x.or(fallback)` can still be absent.
+func alwaysPresent(recv rule.Node) bool {
+	call, ok := rule.AsMethodCall(recv)
+	if !ok || call.Name != "or" {
+		return false
+	}
+	args, ok := call.Node.Field("arguments")
+	if !ok {
+		return false
+	}
+	value, ok := args.Child(0)
+	if !ok || value.Kind() != "call_expression" {
+		return false
+	}
+	fn, ok := value.Field("function")
+	return ok && (fn.Text() == "Some" || fn.Text() == "Ok")
 }

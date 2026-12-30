@@ -158,6 +158,8 @@ the implementing change is to produce the real one with `make corpus`.
 - **The remaining 1 false positive** — a multiplication of two compile-time
   constants — needs constant folding, which is a disproportionate amount of
   machinery for one finding.
+  *Later, 2026-12-30:* fixed without folding. The value does not matter, only
+  that both sides are constants, and their names say so.
 
 ## Reproducing this
 

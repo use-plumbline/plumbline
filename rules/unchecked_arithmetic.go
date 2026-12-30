@@ -105,6 +105,11 @@ func (UncheckedArithmetic) Check(c *rule.Context) []rule.Finding {
 			if !overflows {
 				return true
 			}
+			// Two constants make a constant. rustc evaluates it and rejects
+			// one that overflows, so there is no run-time value to check.
+			if isConstant(left) && isConstant(right) {
+				return true
+			}
 			switch maxWidth(exprWidth(left, scope), exprWidth(right, scope)) {
 			case widthWide, widthUnknown:
 				out = append(out, rule.At(n,
@@ -157,6 +162,7 @@ func fnScope(fn rule.ContractFn, types localTypes) scope {
 		}
 		return true
 	})
+	returned, returnWidth := returnedLocal(fn, s)
 	for _, l := range lets {
 		name, ok := l.Field("pattern")
 		if !ok || name.Kind() != "identifier" {
@@ -167,12 +173,94 @@ func fnScope(fn rule.ContractFn, types localTypes) scope {
 			setType(s.vars, name.Text(), typ.Text())
 			continue
 		}
+		if name.Text() == returned {
+			s.widths[returned] = returnWidth
+			continue
+		}
 		if value, ok := l.Field("value"); ok {
 			s.widths[name.Text()] = exprWidth(value, s)
 			setType(s.vars, name.Text(), types.typeOf(value, s.vars))
 		}
 	}
 	return s
+}
+
+// returnedLocal finds a local whose type the signature states: in
+//
+//	pub fn sum(env: Env, count: u32) -> u32 {
+//	    let mut sum = 0;
+//	    ..
+//	    sum
+//	}
+//
+// the last expression is `sum`, so `sum` is a u32 even though its own
+// declaration says nothing. The name must be bound once in the whole function,
+// loops, closures and match arms included, and at the top level of the body: a
+// name bound twice may have two types, and only one of them is returned. An i128 return type makes the local wide, so this
+// silences nothing about money.
+func returnedLocal(fn rule.ContractFn, s scope) (string, intWidth) {
+	ret, ok := fn.Node.Field("return_type")
+	if !ok || typeWidth(ret.Text()) == widthUnknown {
+		return "", widthUnknown
+	}
+	statements := fn.Body.Children()
+	if len(statements) == 0 {
+		return "", widthUnknown
+	}
+	last := statements[len(statements)-1]
+	if last.Kind() != "identifier" {
+		return "", widthUnknown
+	}
+	name := last.Text()
+	if _, isParam := s.widths[name]; isParam {
+		return "", widthUnknown
+	}
+	bound := 0
+	fn.Body.Walk(func(n rule.Node) bool {
+		var pattern rule.Node
+		switch n.Kind() {
+		case "let_declaration", "let_condition", "for_expression", "match_arm":
+			pattern, _ = n.Field("pattern")
+		case "closure_expression":
+			pattern, _ = n.Field("parameters")
+		}
+		if pattern.Valid() && mentions(pattern, map[string]bool{name: true}) {
+			bound++
+		}
+		return true
+	})
+	topLevel := false
+	for _, st := range statements {
+		if st.Kind() != "let_declaration" {
+			continue
+		}
+		if pattern, ok := st.Field("pattern"); ok && pattern.Text() == name {
+			topLevel = true
+		}
+	}
+	if bound != 1 || !topLevel {
+		return "", widthUnknown
+	}
+	return name, typeWidth(ret.Text())
+}
+
+// isConstant reports whether n is built only from integer literals and named
+// constants, as in `50_000_000 * SCALAR_7`.
+func isConstant(n rule.Node) bool {
+	switch n.Kind() {
+	case "integer_literal":
+		return true
+	case "identifier", "scoped_identifier":
+		return constantName(lastPathSegment(n.Text()))
+	case "parenthesized_expression", "unary_expression":
+		inner, ok := n.Child(0)
+		return ok && isConstant(inner)
+	case "binary_expression":
+		left, hasLeft := n.Field("left")
+		right, hasRight := n.Field("right")
+		return hasLeft && hasRight && isConstant(left) && isConstant(right)
+	}
+	return false
 }
 
 // exprWidth works out what is known about the integer width of an expression.

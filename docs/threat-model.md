@@ -53,7 +53,7 @@ Two capabilities worth stating because they are easy to get wrong:
 
 | Attack | Rule | Severity | Precision |
 | --- | --- | --- | --- |
-| Call a state-mutating entry point nobody authorized — move balances, reassign admin, reconfigure | `missing-auth` | error | 75% (n=24) |
+| Call a state-mutating entry point nobody authorized — move balances, reassign admin, reconfigure | `missing-auth` | error | 90% (n=20) |
 | Call the initializer a second time and replace the admin after deployment | `missing-reinit-guard` | warning | 100% (n=4) |
 | Overflow or underflow a token amount to mint value or escape a balance check | `unchecked-arithmetic` | warning | 95% (n=40) |
 | Let a persistent entry be archived, so state the contract depends on is gone | `missing-ttl-extension` | warning | 93% (n=15) |

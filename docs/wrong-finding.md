@@ -153,15 +153,17 @@ pinned by a fixture:
 | 3 | one-shot initializers | 2 | a `has(&k)` guard makes a function callable once |
 | 4 | ledger arithmetic read as token arithmetic | 5 | `sequence() + n` is u32 TTL work, not a balance |
 
-Ten remain in the current corpus, hand-classified in
+Three remain in the current corpus, hand-classified in
 [`corpus/classification.tsv`](../corpus/classification.tsv):
 
 | Rule | False positives | Cause |
 | --- | --- | --- |
-| `unchecked-arithmetic` | 2 | a `u32` accumulator typed by the return type ([#33](https://github.com/use-plumbline/plumbline/issues/33)), and a product of two constants |
-| `missing-auth` | 6 | 2 test-only mocks, 4 unrecognised one-shot guard shapes |
+| `missing-auth` | 2 | test-only mocks in a directory named `mocks/`, which a project can [exclude](configuration.md#exclude) |
 | `missing-ttl-extension` | 1 | the cross-crate helper, [spike 002](spikes/002-cross-module-ttl.md) |
-| `panic-in-contract` | 1 | |
+
+Seven more were fixed on 2026-12-30, each pinned by a fixture: four one-shot
+guards written as a read, a `u32` total typed only by its function's signature, a
+product of two constants, and an `unwrap` on `.or(Some(..))`.
 
 Two further findings are classified **undecidable** rather than forced into
 true or false: one where execution is gated on confirmations gathered by
@@ -178,7 +180,7 @@ and saying which is the point of keeping this list.
 
 ## One reviewer, no second opinion
 
-All 324 corpus findings were classified by one person. There is no second
+All 317 corpus findings were classified by one person. There is no second
 opinion in the repository, and the verdicts are checked in precisely so they
 can be argued with.
 

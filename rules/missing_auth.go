@@ -1,6 +1,10 @@
 package rules
 
-import "github.com/use-plumbline/plumbline/internal/rule"
+import (
+	"strings"
+
+	"github.com/use-plumbline/plumbline/internal/rule"
+)
 
 // storageMutators are the Storage methods that change ledger state, verified
 // against soroban-sdk 27 (soroban_sdk::storage::{Instance,Persistent,Temporary}).
@@ -92,7 +96,7 @@ func (MissingAuth) Check(c *rule.Context) []rule.Finding {
 		// without an auth check, for the same reason a constructor is:
 		// it can only ever succeed once, so there is no ongoing authority
 		// to protect.
-		if hasOneShotGuard(fn.Body) {
+		if hasOneShotGuard(fn.Body) || hasOneShotRead(fn, locals) {
 			continue
 		}
 		write, writes := findStorageMutation(fn.Body)
@@ -158,6 +162,185 @@ func hasOneShotGuard(body rule.Node) bool {
 			return false
 		}
 		return true
+	})
+	return found
+}
+
+// hasOneShotRead reports whether fn opens with a one-shot check written as a
+// read rather than a `has` call:
+//
+//	if !env.storage().instance().get(&DataKey::State).is_none() { return Err(..) }
+//
+//	let state = Self::get_state(env.clone());
+//	if state.is_ok() { return Err(Error::AlreadyInitialized) }
+//
+// missing-reinit-guard already recognises both, and two rules disagreeing about
+// one initializer is a defect in one of them. But a read followed by an early
+// exit is a much commoner shape than `has`, and most of them are not one-shot:
+// `if get(&Locked).is_some() { return Err(..) }` stops nobody once the lock is
+// clear. This rule reports errors, so being wrong here hides a missing
+// authorization check. Three further conditions are therefore required:
+//
+//   - The function sets the key the check read. That write is what makes the
+//     next call fail; without it the function can run again.
+//   - Nothing in the file removes that key, which would reopen the function.
+//   - The key does not depend on an argument. A check on `Claimed(user)` runs
+//     once per user, and the caller picks the user.
+func hasOneShotRead(fn rule.ContractFn, locals map[string]rule.Node) bool {
+	bindings := letBindings(fn.Body)
+	written := storageKeys(fn.Body, bindings, storageSets)
+	removed := map[string]bool{}
+	for _, body := range locals {
+		for key := range storageKeys(body, letBindings(body), storageRemoves) {
+			removed[key] = true
+		}
+	}
+	fromCaller := callerNames(fn)
+
+	found := false
+	fn.Body.Walk(func(n rule.Node) bool {
+		if found || n.Kind() != "if_expression" {
+			return !found
+		}
+		cond, hasCond := n.Field("condition")
+		conseq, hasConseq := n.Field("consequence")
+		if !hasCond || !hasConseq || !exitsEarly(conseq) {
+			return true
+		}
+		read, ok := presenceRead(cond, bindings)
+		if !ok || mentions(read, fromCaller) {
+			return true
+		}
+		source, names := read, bindings
+		// A method call is a read in place, so it is asked about first: a
+		// turbofish one, `get::<K, V>(..)`, also satisfies AsPlainCall.
+		if _, isMethod := rule.AsMethodCall(read); !isMethod {
+			callee, isCall := rule.AsPlainCall(read)
+			body, isLocal := locals[callee]
+			if !isCall || !isLocal {
+				return true
+			}
+			source, names = body, letBindings(body)
+		}
+		for key := range storageKeys(source, names, storageReads) {
+			if written[key] && !removed[key] {
+				found = true
+				return false
+			}
+		}
+		return true
+	})
+	return found
+}
+
+// The Storage methods hasOneShotRead tells apart: those that say whether an
+// entry exists, the one that always creates it, and the one that deletes it.
+var (
+	storageReads   = map[string]bool{"get": true, "has": true}
+	storageSets    = map[string]bool{"set": true}
+	storageRemoves = map[string]bool{"remove": true}
+)
+
+// presenceRead returns the expression a condition tests for presence: x in
+// `x.is_some()`, `x.is_ok()` and `!x.is_none()`. A local is replaced by the
+// value it was bound to.
+func presenceRead(cond rule.Node, bindings map[string]rule.Node) (rule.Node, bool) {
+	predicates := guardPredicates
+	if cond.Kind() == "unary_expression" {
+		if op := cond.Text(); len(op) == 0 || op[0] != '!' {
+			return rule.Node{}, false
+		}
+		inner, ok := cond.Child(0)
+		if !ok {
+			return rule.Node{}, false
+		}
+		cond, predicates = inner, map[string]bool{"is_none": true}
+	}
+	call, ok := rule.AsMethodCall(cond)
+	if !ok || !predicates[call.Name] {
+		return rule.Node{}, false
+	}
+	if call.Recv.Kind() == "identifier" {
+		bound, ok := bindings[call.Recv.Text()]
+		return bound, ok
+	}
+	return call.Recv, true
+}
+
+// storageKeys returns the source text of the key passed to each storage call
+// in n whose method is in methods. A key held in a local is replaced by the
+// value bindings gives it, and dropped if there is none: `key` in one function
+// says nothing about `key` in another.
+func storageKeys(n rule.Node, bindings map[string]rule.Node, methods map[string]bool) map[string]bool {
+	keys := map[string]bool{}
+	n.Walk(func(n rule.Node) bool {
+		call, ok := rule.AsMethodCall(n)
+		if !ok || !methods[call.Name] || !receiverChainHas(call.Recv, "storage") {
+			return true
+		}
+		args, hasArgs := call.Node.Field("arguments")
+		if !hasArgs {
+			return true
+		}
+		key, hasKey := args.Child(0)
+		if hasKey && key.Kind() == "reference_expression" {
+			key, hasKey = key.Field("value")
+		}
+		if hasKey && key.Kind() == "identifier" && !constantName(key.Text()) {
+			key, hasKey = bindings[key.Text()]
+		}
+		if hasKey {
+			keys[key.Text()] = true
+		}
+		return true
+	})
+	return keys
+}
+
+// constantName reports whether name is written the way Rust writes a constant,
+// SCREAMING_SNAKE_CASE. rustc warns on any other spelling of one.
+func constantName(name string) bool {
+	return strings.ContainsAny(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") && name == strings.ToUpper(name)
+}
+
+// callerNames returns the names in fn whose value the caller influences: every
+// parameter except the Env, and every local computed from one of those.
+func callerNames(fn rule.ContractFn) map[string]bool {
+	names := map[string]bool{}
+	if params, ok := fn.Node.Field("parameters"); ok {
+		for _, p := range params.Children() {
+			name, hasName := p.Field("pattern")
+			typ, hasType := p.Field("type")
+			if hasName && hasType && lastPathSegment(derefType(typ.Text())) != "Env" {
+				names[name.Text()] = true
+			}
+		}
+	}
+	fn.Body.Walk(func(n rule.Node) bool {
+		if n.Kind() == "let_declaration" {
+			name, hasName := n.Field("pattern")
+			value, hasValue := n.Field("value")
+			if hasName && hasValue && mentions(value, names) {
+				names[name.Text()] = true
+			}
+		}
+		return true
+	})
+	return names
+}
+
+func lastPathSegment(path string) string {
+	return path[strings.LastIndex(path, ":")+1:]
+}
+
+// mentions reports whether any identifier in n is in names.
+func mentions(n rule.Node, names map[string]bool) bool {
+	found := false
+	n.Walk(func(n rule.Node) bool {
+		if n.Kind() == "identifier" && names[n.Text()] {
+			found = true
+		}
+		return !found
 	})
 	return found
 }
