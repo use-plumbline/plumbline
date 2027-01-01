@@ -1,7 +1,7 @@
 soroban-examples	files	79
 soroban-examples	unparsed	0
 soroban-examples	contractmeta-missing	41
-soroban-examples	missing-auth	9
+soroban-examples	missing-auth	10
 soroban-examples	missing-reinit-guard	1
 soroban-examples	missing-ttl-extension	7
 soroban-examples	panic-in-contract	57

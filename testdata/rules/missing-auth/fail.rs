@@ -100,6 +100,25 @@ impl Vault {
         Ok(())
     }
 
+    /// The same, checked with `has`. From soroban-examples/merkle_distribution.
+    pub fn claim_with_has(env: Env, user: Address) -> Result<(), Error> { //~ missing-auth
+        let key = DataKey::Claimed(user);
+        if env.storage().instance().has(&key) {
+            return Err(Error::Refused);
+        }
+        env.storage().instance().set(&key, &true);
+        Ok(())
+    }
+
+    /// The same again, with the key written in place.
+    pub fn claim_in_place(env: Env, user: Address) -> Result<(), Error> { //~ missing-auth
+        if env.storage().instance().has(&DataKey::Claimed(user.clone())) {
+            return Err(Error::Refused);
+        }
+        env.storage().instance().set(&DataKey::Claimed(user), &true);
+        Ok(())
+    }
+
     /// Sets the key it checks, but `end_season` clears it, so this can run
     /// again and again.
     pub fn start_season(env: Env, prize: i128) -> Result<(), Error> { //~ missing-auth

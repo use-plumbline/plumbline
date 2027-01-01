@@ -96,7 +96,7 @@ func (MissingAuth) Check(c *rule.Context) []rule.Finding {
 		// without an auth check, for the same reason a constructor is:
 		// it can only ever succeed once, so there is no ongoing authority
 		// to protect.
-		if hasOneShotGuard(fn.Body) || hasOneShotRead(fn, locals) {
+		if hasOneShotGuard(fn) || hasOneShotRead(fn, locals) {
 			continue
 		}
 		write, writes := findStorageMutation(fn.Body)
@@ -126,7 +126,7 @@ func hasAuthAttribute(fn rule.Node) bool {
 	return false
 }
 
-// hasOneShotGuard reports whether body opens with the canonical Soroban
+// hasOneShotGuard reports whether fn opens with the canonical Soroban
 // "initialize once" check:
 //
 //	if env.storage().instance().has(&DataKey::Admin) {
@@ -141,10 +141,12 @@ func hasAuthAttribute(fn rule.Node) bool {
 // The match is deliberately narrow. The condition must be the storage `has`
 // call itself, so the opposite guard — `if !...has(&k) { return Err(NotInit) }`,
 // which asserts the contract *is* initialized and authorizes nothing — is not
-// mistaken for it.
-func hasOneShotGuard(body rule.Node) bool {
+// mistaken for it. Nor may the key depend on an argument: a check on
+// `Claimed(user)` runs once per user, and the caller picks the user.
+func hasOneShotGuard(fn rule.ContractFn) bool {
+	fromCaller := callerNames(fn)
 	found := false
-	body.Walk(func(n rule.Node) bool {
+	fn.Body.Walk(func(n rule.Node) bool {
 		if found || n.Kind() != "if_expression" {
 			return !found
 		}
@@ -155,6 +157,9 @@ func hasOneShotGuard(body rule.Node) bool {
 		}
 		call, isCall := rule.AsMethodCall(cond)
 		if !isCall || call.Name != "has" || !receiverChainHas(call.Recv, "storage") {
+			return true
+		}
+		if args, ok := call.Node.Field("arguments"); ok && mentions(args, fromCaller) {
 			return true
 		}
 		if exitsEarly(conseq) {

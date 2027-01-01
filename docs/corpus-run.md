@@ -57,9 +57,11 @@ parsed is not a file the rules cleared, and the difference used to be invisible.
 
 **The tables below were re-measured on 2026-12-30**, on the same pins, after
 three rule changes that removed seven false positives. The only rows that moved
-are the seven described under [`missing-auth`](#missing-auth--22-findings-18-true-positives),
+are the seven described under [`missing-auth`](#missing-auth--23-findings-18-true-positives),
 [`unchecked-arithmetic`](#unchecked-arithmetic--38-findings-all-true-positives) and
-[`panic-in-contract`](#panic-in-contract--89-findings-all-true-positives).
+[`panic-in-contract`](#panic-in-contract--89-findings-all-true-positives). On
+2027-01-01 a fourth change closed a false negative and added one `missing-auth`
+finding, [`merkle_distribution`](#the-three-the-rule-cannot-decide).
 
 **Read the precision figures with that in mind.** The rules were corrected
 against these twelve repositories and then measured on the same twelve, so
@@ -123,12 +125,12 @@ Reference repositories first, then production, then the three controls.
 | Rule | Severity | examples | OZ | scout | blend | soroswap | axelar | xycloans | priv-pay | trustless | governor | KALE | litemint | **Total** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `contractmeta-missing` | note | 41 | 50 | 13 | 6 | 5 | 14 | 4 | 11 | 1 | 3 | 1 | 0 | **149** |
-| `missing-auth` | error | 9 | 4 | 6 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **22** |
+| `missing-auth` | error | 10 | 4 | 6 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **23** |
 | `missing-reinit-guard` | warning | 1 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | **4** |
 | `missing-ttl-extension` | warning | 7 | 3 | 1 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | **15** |
 | `panic-in-contract` | warning | 57 | 17 | 10 | 0 | 2 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | **89** |
 | `unchecked-arithmetic` | warning | 28 | 2 | 5 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | **38** |
-| **Total** | | **143** | **76** | **36** | **10** | **7** | **14** | **9** | **17** | **1** | **3** | **1** | **0** | **317** |
+| **Total** | | **144** | **76** | **36** | **10** | **7** | **14** | **9** | **17** | **1** | **3** | **1** | **0** | **318** |
 
 This table is printed by `./corpus/classify.sh`, which reads the same summary
 the counts come from, so it can be diffed against the tool rather than trusted.
@@ -150,7 +152,7 @@ six rules look for, which is a much smaller claim.
 
 **Every finding in the table above was read against its source line.** There is
 no sampling this run. The verdict for each one is in
-[`corpus/classification.tsv`](../corpus/classification.tsv): 317 rows, one per
+[`corpus/classification.tsv`](../corpus/classification.tsv): 318 rows, one per
 finding, with the repository, rule, file, line and a note for anything that is
 not a true positive.
 
@@ -177,7 +179,7 @@ counts from one corpus, not confidence intervals, and they should be read as
 | Rule | Findings | True positive | False positive | Undecidable | Precision | Read |
 | --- | --- | --- | --- | --- | --- | --- |
 | `contractmeta-missing` | 149 | 149 | 0 | 0 | 100% (n=149) | 149 / 149 |
-| `missing-auth` | 22 | 18 | 2 | 2 | 90% (n=20) | 22 / 22 |
+| `missing-auth` | 23 | 18 | 2 | 3 | 90% (n=20) | 23 / 23 |
 | `missing-reinit-guard` | 4 | 4 | 0 | 0 | 100% (n=4) | 4 / 4 |
 | `missing-ttl-extension` | 15 | 14 | 1 | 0 | 93% (n=15) | 15 / 15 |
 | `panic-in-contract` | 89 | 89 | 0 | 0 | 100% (n=89) | 89 / 89 |
@@ -197,13 +199,13 @@ Precision measures whether a claim is true, not whether it is worth making.
 
 ---
 
-## `missing-auth` — 22 findings, 18 true positives
+## `missing-auth` — 23 findings, 18 true positives
 
 | | |
 | --- | --- |
 | True positive | 18 |
 | False positive | 2 |
-| Undecidable | 2 |
+| Undecidable | 3 |
 | Precision | 90% (n=20) |
 
 Every finding is a contract entry point that writes storage and calls no
@@ -290,14 +292,20 @@ only if the function also sets the key it read, nothing in the file removes that
 key, and the key does not come from an argument. Each condition has a case in
 [`fail.rs`](../testdata/rules/missing-auth/fail.rs) that must still be reported.
 
-**The older `has(&key)` form does not have those conditions.** It exempts
-`soroban-examples/merkle_distribution`'s `claim`, whose key is a caller-supplied
-index: once per index, not once. That contract checks a Merkle proof, so the
-question is the same undecidable one as `merkle-voting` below, but the rule
-currently answers it by saying nothing. Applying the new conditions to `has`
-would report that one extra finding on this corpus and change nothing else.
+**The older `has(&key)` form has had the last of those conditions since
+2027-01-01.** Before that it exempted any function that stops when a key exists,
+even if the caller picks the key. A contract that let a stranger claim somebody
+else's prize passed in silence:
+[`auth-claim-once`](https://github.com/use-plumbline/plumbline-testbed/tree/main/cases/auth-claim-once)
+shows it. On this corpus the change adds one finding and moves nothing else. The
+other two conditions are still not applied to `has`.
 
-### The two the rule cannot decide
+### The three the rule cannot decide
+
+- `soroban-examples/merkle_distribution/src/lib.rs:79` — `claim` marks an index
+  as claimed and pays out without asking anyone. The Merkle proof fixes the
+  receiver and the amount, so a stranger can only claim on the receiver's
+  behalf. Whether that is acceptable depends on the contract.
 
 - `stellar-contracts/examples/merkle-voting/src/contract.rs:57` — `vote` is
   gated by `Distributor::verify_and_set_claimed(e, vote_data, proof)`, a
@@ -701,7 +709,7 @@ real token arithmetic. A rule that is quiet here is not proven quiet on a large
 confidential-token or RWA codebase; the OZ packages contain some, but the corpus
 does not isolate them.
 
-**One reviewer classified all 317 findings.** The verdicts are checked into the
+**One reviewer classified all 318 findings.** The verdicts are checked into the
 repository precisely so they can be argued with. There is no second opinion in
 this repository.
 
@@ -872,7 +880,8 @@ and separately needs authorization is not reported. Recorded in the v0.1.0
 release notes rather than discovered later. **This corpus found the opposite defect
 in the same function**: four initializers were guarded in shapes the exemption
 did not match, so they were reported until 2026-12-30. See
-[the four that were fixed](#the-four-that-were-fixed).
+[the four that were fixed](#the-four-that-were-fixed). Since 2027-01-01 the
+exemption no longer applies when the caller supplies the key.
 
 ### 4. Ledger arithmetic read as token arithmetic — 5 findings
 
