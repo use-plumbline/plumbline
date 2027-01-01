@@ -111,6 +111,7 @@ soroban-examples	missing-auth	events/src/lib.rs	20	tp
 soroban-examples	missing-auth	increment/src/lib.rs	12	tp	
 soroban-examples	missing-auth	increment_with_fuzz/src/lib.rs	12	tp	
 soroban-examples	missing-auth	increment_with_pause/src/lib.rs	30	tp	
+soroban-examples	missing-auth	merkle_distribution/src/lib.rs	79	undecidable	the Merkle proof fixes who is paid and how much, so a stranger can only claim on the receiver's behalf; a syntactic rule cannot evaluate the proof
 soroban-examples	missing-auth	other_custom_types/src/lib.rs	114	tp	
 soroban-examples	missing-auth	pause/src/lib.rs	15	tp	
 soroban-examples	missing-auth	ttl/src/lib.rs	18	tp	

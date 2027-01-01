@@ -84,6 +84,16 @@ impl Vault {
         Ok(())
     }
 
+    /// Once, however the key is held: nothing the caller sends is part of it.
+    pub fn init_with_local_key(env: Env, admin: Address) -> Result<(), Error> {
+        let key = DataKey::Admin;
+        if env.storage().instance().has(&key) {
+            return Err(Error::AlreadyInitialized);
+        }
+        env.storage().instance().set(&key, &admin);
+        Ok(())
+    }
+
     /// The same guard written as a panic rather than a returned error.
     pub fn init_panicking(env: Env, admin: Address) {
         if env.storage().instance().has(&DataKey::Admin) {
