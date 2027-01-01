@@ -31,7 +31,8 @@ tests. `exclude` already exists in `.plumbline.toml` ([`docs/configuration.md`](
 
 ### 2. `missing-auth`: Merkle-proof authorization
 Labels: `design`, `docs`. Difficulty: medium.
-`examples/merkle-voting/src/contract.rs:57` (`stellar-contracts` pin): authorization may be established by the Merkle
+`examples/merkle-voting/src/contract.rs:57` (`stellar-contracts` pin) and
+`merkle_distribution/src/lib.rs:79` (`soroban-examples` pin): authorization may be established by the Merkle
 proof, which a syntactic rule cannot evaluate. Done when: a short decision record says whether Plumbline reports,
 stays silent, or asks for an explicit suppression, and `docs/wrong-finding.md` links to it.
 

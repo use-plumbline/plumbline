@@ -165,10 +165,10 @@ Seven more were fixed on 2026-12-30, each pinned by a fixture: four one-shot
 guards written as a read, a `u32` total typed only by its function's signature, a
 product of two constants, and an `unwrap` on `.or(Some(..))`.
 
-Two further findings are classified **undecidable** rather than forced into
+Three further findings are classified **undecidable** rather than forced into
 true or false: one where execution is gated on confirmations gathered by
-earlier authorized calls, one where authorization may be established by a
-Merkle proof. Both are excluded from the precision denominator and counted
+earlier authorized calls, and two where authorization may be established by a
+Merkle proof. All are excluded from the precision denominator and counted
 anyway, because a syntactic rule genuinely cannot evaluate them and pretending
 otherwise would flatter the numbers.
 
@@ -180,7 +180,7 @@ and saying which is the point of keeping this list.
 
 ## One reviewer, no second opinion
 
-All 317 corpus findings were classified by one person. There is no second
+All 318 corpus findings were classified by one person. There is no second
 opinion in the repository, and the verdicts are checked in precisely so they
 can be argued with.
 
